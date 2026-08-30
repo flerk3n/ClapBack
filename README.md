@@ -235,6 +235,7 @@ Rules:
 
 - Fixtures attach only to the Uniqlo Men's Outfit Haul Bounty.
 - Files are selected alphabetically, with at most four fixtures.
+- The first two fixture rows display **Ethan Brooks** and **Liam Carter**; optional third/fourth rows repeat that order.
 - Each fixture must show a men's T-shirt and be under one minute.
 - Fixtures are manually pre-approved; the Backend does not transcribe, inspect, or derive duration from them.
 - Starting review repeatedly does not duplicate them.

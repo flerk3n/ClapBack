@@ -357,13 +357,14 @@ function addDemoFolderVideos(submission: NonNullable<ReturnType<typeof db.getSub
     .sort((left, right) => left.localeCompare(right))
     .slice(0, 4);
 
-  for (const filename of files) {
+  for (const [index, filename] of files.entries()) {
     const storagePath = path.join(demoVideosDir, filename);
     if (existingPaths.has(storagePath)) continue;
     const stats = fs.statSync(storagePath);
+    const fixtureCreator = db.getOrCreateDemoReviewCreator(index);
     db.createSubmission({
       bountyId: submission.bountyId,
-      creatorId: submission.creatorId,
+      creatorId: fixtureCreator.id,
       acceptanceId: submission.acceptanceId,
       storagePath,
       originalFilename: filename,

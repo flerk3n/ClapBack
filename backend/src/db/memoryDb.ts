@@ -14,6 +14,20 @@ export type UserRole = 'CREATOR' | 'DEMO_ADMIN';
 
 export const DEMO_CREATOR_FIXTURE_ID = 'ebf4b0b2-d96f-47d2-8f27-60139947f6b8';
 export const UNIQLO_MENS_OUTFIT_HAUL_BOUNTY_ID = 'e332e380-c016-4c42-8b3f-a8e393a6ae93';
+export const DEMO_REVIEW_CREATOR_FIXTURES = [
+  {
+    id: '8ff67d8a-5268-4fbe-84a9-e86bc1f1e1d2',
+    displayName: 'Ethan Brooks',
+    instagramUsername: 'ethanbrooksugc',
+    followersCount: 18400,
+  },
+  {
+    id: '728ccb4e-f47a-4fd6-9cb0-6cc2d30f4a73',
+    displayName: 'Liam Carter',
+    instagramUsername: 'liamcarterugc',
+    followersCount: 13700,
+  },
+] as const;
 
 export interface Niche { id: number; slug: string; label: string }
 type TranscriptDeliverable = {
@@ -268,6 +282,29 @@ function createDemoCreator(): User {
   return user;
 }
 
+function createDemoReviewCreator(
+  fixture: (typeof DEMO_REVIEW_CREATOR_FIXTURES)[number],
+): User {
+  const user: User = {
+    ...fixture,
+    role: 'CREATOR',
+    avatarUrl: null,
+    instagramAccountType: 'MEDIA_CREATOR',
+    followsCount: null,
+    mediaCount: null,
+    clapScore: 1,
+    trustScore: 100,
+    influencerEligible: true,
+    allNiches: false,
+    nicheIds: [2, 7],
+    metricsFetchedAt: FIXTURE_CREATED_AT,
+    clapCoinsBalance: 0,
+    createdAt: FIXTURE_CREATED_AT,
+  };
+  users.set(user.id, user);
+  return user;
+}
+
 export const db = {
   createUser(data: Omit<User, 'id' | 'createdAt'>): User {
     const user: User = { ...data, id: uuidv4(), createdAt: new Date().toISOString() };
@@ -286,6 +323,10 @@ export const db = {
     return Array.from(users.values()).find(user => user.instagramUsername === username);
   },
   getOrCreateDemoUser(): User { return users.get(DEMO_CREATOR_FIXTURE_ID) ?? createDemoCreator(); },
+  getOrCreateDemoReviewCreator(slot: number): User {
+    const fixture = DEMO_REVIEW_CREATOR_FIXTURES[slot % DEMO_REVIEW_CREATOR_FIXTURES.length]!;
+    return users.get(fixture.id) ?? createDemoReviewCreator(fixture);
+  },
   getNiches(): Niche[] { return NICHES; },
   getBounties(): Bounty[] { return BOUNTIES.filter(bounty => bounty.status === 'OPEN'); },
   getBounty(id: string): Bounty | undefined { return BOUNTIES.find(bounty => bounty.id === id); },
