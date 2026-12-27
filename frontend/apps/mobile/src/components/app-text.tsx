@@ -14,7 +14,7 @@ const toneColors = {
   soft: colors.inkSoft,
   muted: colors.inkMuted,
   inverse: colors.white,
-  coral: colors.coral,
+  coral: colors.coralText,
   positive: colors.eucalyptus,
 } as const;
 

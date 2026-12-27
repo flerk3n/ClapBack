@@ -1,6 +1,6 @@
 import { colors, layout, radii, spacing } from '@clapback/ui';
 import * as Haptics from 'expo-haptics';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { AppText } from './app-text';
 

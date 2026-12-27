@@ -1,5 +1,5 @@
 import { colors } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,7 +12,8 @@ export default function CreatorTabsLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.canvas },
-        tabBarActiveTintColor: colors.coral,
+        tabBarLabelPosition: 'below-icon',
+        tabBarActiveTintColor: colors.coralText,
         tabBarInactiveTintColor: colors.inkMuted,
         tabBarLabelStyle: {
           fontFamily: 'DMSans_700Bold',
@@ -21,7 +22,7 @@ export default function CreatorTabsLayout() {
           letterSpacing: 0.2,
         },
         tabBarStyle: {
-          height: 58 + bottomInset,
+          height: 68 + bottomInset,
           paddingTop: 7,
           paddingBottom: Math.max(bottomInset, 7),
           backgroundColor: '#FFFFFF',

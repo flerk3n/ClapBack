@@ -1,56 +1,53 @@
-import { colors, radii, shadows, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { demoBounties } from '@clapback/demo-data';
+import { colors, shadows, spacing } from '@clapback/ui';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppButton } from '@/components/app-button';
 import { AppText } from '@/components/app-text';
+import { BountyArt } from '@/components/bounty-art';
 import { BrandMark } from '@/components/brand-mark';
 import { Screen } from '@/components/screen';
 import { useMockApp } from '@/state/mock-app-provider';
 
+const artOf = (brandName: string) => demoBounties.find((bounty) => bounty.brandName === brandName)!.id;
+
 function CardArtwork() {
   return (
     <View style={styles.artwork}>
-      <View style={[styles.artCard, styles.backCard]}>
-        <LinearGradient colors={['#A7B3A2', '#526A5C']} style={StyleSheet.absoluteFill} />
-      </View>
-      <View style={[styles.artCard, styles.middleCard]}>
-        <LinearGradient colors={['#E0B56F', '#9E5E3A']} style={StyleSheet.absoluteFill} />
-      </View>
-      <View style={[styles.artCard, styles.frontCard]}>
-        <LinearGradient colors={['#D8B8AC', '#9B594A']} style={StyleSheet.absoluteFill} />
-        <View style={styles.artBadge}><AppText variant="eyebrow" tone="inverse">UGC</AppText></View>
-        <View style={styles.artProduct}>
-          <View style={styles.artShine} />
-          <AppText variant="eyebrow">HYDRA</AppText>
-        </View>
-        <View style={styles.artCaption}>
-          <AppText variant="caption" tone="inverse">GlowPop</AppText>
-          <AppText variant="subheading" tone="inverse">Hydra Cloud</AppText>
-        </View>
-      </View>
+      <BountyArt bountyId={artOf('Aster Run')} style={[styles.artCard, styles.backCard]} />
+      <BountyArt bountyId={artOf('Nori House')} style={[styles.artCard, styles.middleCard]} />
+      <BountyArt bountyId={artOf('GlowPop')} style={styles.artCard} />
       <View style={styles.floatHeart}><Ionicons name="heart" size={24} color={colors.coral} /></View>
     </View>
   );
 }
 
 export default function WelcomeScreen() {
-  const { isHydrated, isAuthenticated, loginDemo } = useMockApp();
+  const { creator, isHydrated, isAuthenticated, loginDemo } = useMockApp();
+  // Creators who already picked niches go straight to their deck.
+  const onboarded = creator.allNiches || creator.niches.length > 0;
   const [loading, setLoading] = useState<'instagram' | 'demo' | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isHydrated && isAuthenticated) router.replace('/onboarding/profile');
-  }, [isAuthenticated, isHydrated]);
+    if (isHydrated && isAuthenticated) router.replace(onboarded ? '/(tabs)/discover' : '/onboarding/profile');
+  }, [isAuthenticated, isHydrated, onboarded]);
 
   const continueWithDemo = async (source: 'instagram' | 'demo') => {
     setLoading(source);
-    await loginDemo();
-    router.replace('/onboarding/profile');
+    setError(null);
+    try {
+      await loginDemo();
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : 'Could not sign you in. Try again.');
+    } finally {
+      setLoading(null);
+    }
   };
 
-  if (!isHydrated) {
+  if (!isHydrated || isAuthenticated) {
     return <View style={styles.loader}><ActivityIndicator color={colors.coral} /></View>;
   }
 
@@ -77,8 +74,9 @@ export default function WelcomeScreen() {
           loading={loading === 'demo'}
           onPress={() => continueWithDemo('demo')}
         />
+        {error ? <AppText variant="caption" style={styles.error}>{error}</AppText> : null}
         <AppText variant="caption" tone="muted" style={styles.note}>
-          Preview mode · Instagram metrics are simulated until Meta OAuth is connected.
+          Preview build. Both options open a sample creator profile.
         </AppText>
       </View>
     </Screen>
@@ -93,13 +91,9 @@ const styles = StyleSheet.create({
   artCard: { position: 'absolute', width: 170, height: 220, borderRadius: 24, overflow: 'hidden', ...shadows.card },
   backCard: { transform: [{ translateX: -50 }, { rotate: '-13deg' }, { scale: 0.9 }] },
   middleCard: { transform: [{ translateX: 46 }, { rotate: '12deg' }, { scale: 0.93 }] },
-  frontCard: { padding: spacing[3], alignItems: 'center', justifyContent: 'center' },
-  artBadge: { position: 'absolute', top: 14, left: 14, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radii.pill, backgroundColor: 'rgba(20,18,16,0.55)' },
-  artProduct: { width: 58, height: 96, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 12, transform: [{ rotate: '8deg' }] },
-  artShine: { position: 'absolute', left: 8, top: 8, width: 8, height: 50, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.55)' },
-  artCaption: { position: 'absolute', left: 16, bottom: 16 },
   floatHeart: { position: 'absolute', right: 24, bottom: 28, width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', ...shadows.floating },
   copy: { gap: spacing[2], marginBottom: spacing[3] },
   actions: { gap: spacing[2] },
+  error: { textAlign: 'center', color: colors.crimson },
   note: { textAlign: 'center', paddingHorizontal: spacing[4], fontSize: 11 },
 });

@@ -8,21 +8,19 @@
     "scheme": "clapback",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon",
       "supportsTablet": false
     },
     "android": {
       "package": "com.clapback.creator",
       "adaptiveIcon": {
-        "backgroundColor": "#F5F2EC",
+        "backgroundColor": "#181816",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

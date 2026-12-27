@@ -1,16 +1,19 @@
+import { bountySlugs, sampleTakes, type SampleTake } from '@clapback/demo-data';
 import { colors, radii, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/app-button';
 import { AppText } from '@/components/app-text';
+import { SampleTakeSheet } from '@/components/sample-take-sheet';
 import { Screen } from '@/components/screen';
 import { TopBar } from '@/components/top-bar';
+import { apiBaseUrl } from '@/lib/api';
 import { type SelectedVideo, useMockApp } from '@/state/mock-app-provider';
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
@@ -50,8 +53,26 @@ export default function UploadScreen() {
     null,
   ) ?? null;
 
+  const takes = Platform.OS === 'web' && bounty ? sampleTakes[bountySlugs[bounty.id] ?? ''] ?? [] : [];
+  const [libraryOpen, setLibraryOpen] = useState(false);
+
+  const chooseSampleTake = (take: SampleTake) => {
+    setLibraryOpen(false);
+    setSelectedVideo({
+      uri: `${apiBaseUrl}/media/${take.clip}`,
+      fileName: take.fileName,
+      mimeType: 'video/mp4',
+      sizeBytes: take.sizeBytes,
+      durationSeconds: take.durationSeconds,
+    });
+  };
+
   const chooseVideo = async () => {
     setError(null);
+    if (Platform.OS === 'web') {
+      setLibraryOpen(true);
+      return;
+    }
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       setError('Allow video library access to choose your Submission.');
@@ -66,7 +87,7 @@ export default function UploadScreen() {
     const fileName = asset.fileName ?? 'creator-submission.mp4';
     const mimeType = asset.mimeType ?? 'video/mp4';
     if (!fileName.toLowerCase().endsWith('.mp4') || mimeType !== 'video/mp4') {
-      setError('Choose an MP4 video for this demo.');
+      setError('Clapback takes MP4 videos. Export yours as MP4 and choose it again.');
       return;
     }
     if (sizeBytes > MAX_SIZE_BYTES) {
@@ -119,9 +140,9 @@ export default function UploadScreen() {
       <View style={styles.header}><TopBar title="New Submission" onBack={() => router.back()} /></View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.titleBlock}>
-          <AppText variant="eyebrow" tone="coral">{bounty.brandName} · {bounty.type}</AppText>
+          <AppText variant="eyebrow" tone="coral">{bounty.brandName}, {bounty.type === 'UGC' ? 'UGC' : 'Influencer'}</AppText>
           <AppText variant="hero">Show us your cut.</AppText>
-          <AppText variant="bodyLarge" tone="soft">Choose a finished MP4. The real upload and AI checks begin when you submit.</AppText>
+          <AppText variant="bodyLarge" tone="soft">Choose your finished MP4. We check it against the brief as soon as you submit.</AppText>
         </View>
 
         {selectedVideo ? (
@@ -131,7 +152,7 @@ export default function UploadScreen() {
               <View style={styles.fileIcon}><Ionicons name="videocam" size={20} color={colors.ink} /></View>
               <View style={styles.fileCopy}>
                 <AppText variant="bodyStrong" numberOfLines={1}>{selectedVideo.fileName}</AppText>
-                <AppText variant="caption" tone="muted">{formatMegabytes(selectedVideo.sizeBytes)} · {formatDuration(selectedVideo.durationSeconds)}</AppText>
+                <AppText variant="caption" tone="muted">{formatMegabytes(selectedVideo.sizeBytes)}, {formatDuration(selectedVideo.durationSeconds)}</AppText>
               </View>
               <Pressable disabled={uploading} onPress={chooseVideo} style={styles.replaceButton}><AppText variant="caption" tone="coral">Replace</AppText></Pressable>
             </View>
@@ -140,7 +161,7 @@ export default function UploadScreen() {
           <Pressable onPress={chooseVideo} style={({ pressed }) => [styles.picker, pressed && styles.pickerPressed]}>
             <View style={styles.uploadIcon}><Ionicons name="cloud-upload-outline" size={30} color={colors.coral} /></View>
             <AppText variant="subheading">Choose a video</AppText>
-            <AppText variant="body" tone="muted" style={styles.centerText}>MP4 · Vertical preferred · Up to 100 MB</AppText>
+            <AppText variant="body" tone="muted" style={styles.centerText}>Vertical MP4, up to 100 MB</AppText>
           </Pressable>
         )}
 
@@ -157,15 +178,17 @@ export default function UploadScreen() {
         </View>
       </ScrollView>
 
+      <SampleTakeSheet visible={libraryOpen} takes={takes} onChoose={chooseSampleTake} onClose={() => setLibraryOpen(false)} />
+
       <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, spacing[3]) }]}>
         {uploading ? (
           <View style={styles.progressArea}>
             <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${progress}%` }]} /></View>
-            <View style={styles.progressCopy}><AppText variant="caption" tone="muted">Uploading real video</AppText><AppText variant="caption">{progress}%</AppText></View>
+            <View style={styles.progressCopy}><AppText variant="caption" tone="muted">Uploading</AppText><AppText variant="caption">{progress}%</AppText></View>
           </View>
         ) : null}
         <AppButton label={uploading ? 'Uploading video' : 'Submit video'} icon="arrow-up" disabled={!selectedVideo} loading={uploading} onPress={submitVideo} />
-        <AppText variant="caption" tone="muted" style={styles.demoNote}>Keep the Backend running while the video is transcribed and checked.</AppText>
+        <AppText variant="caption" tone="muted" style={styles.demoNote}>Checks run in the background, so you can leave this screen.</AppText>
       </View>
     </Screen>
   );

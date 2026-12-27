@@ -1,11 +1,12 @@
 import { colors, formatCurrency, radii, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/app-button';
 import { AppText } from '@/components/app-text';
+import { BountyArt } from '@/components/bounty-art';
 import { Screen } from '@/components/screen';
 import { TopBar } from '@/components/top-bar';
 import { useMockApp } from '@/state/mock-app-provider';
@@ -25,9 +26,12 @@ export default function AcceptanceScreen() {
     <Screen padded={false}>
       <View style={styles.header}><TopBar title="Bounty accepted" onBack={() => router.back()} /></View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.successIcon}><Ionicons name="heart" size={31} color={colors.white} /></View>
+        <View>
+          <BountyArt bountyId={bounty.id} style={styles.art} />
+          <View style={styles.successIcon}><Ionicons name="heart" size={26} color={colors.white} /></View>
+        </View>
         <View style={styles.titleBlock}>
-          <AppText variant="eyebrow" tone="coral">{bounty.brandName} · {bounty.type}</AppText>
+          <AppText variant="eyebrow" tone="coral">{bounty.brandName}, {bounty.type === 'UGC' ? 'UGC' : 'Influencer'}</AppText>
           <AppText variant="hero">Now make it yours.</AppText>
           <AppText variant="bodyLarge" tone="soft">You’ve accepted the {bounty.productName} Bounty. Hit every Deliverable, but keep the voice unmistakably yours.</AppText>
         </View>
@@ -39,13 +43,12 @@ export default function AcceptanceScreen() {
 
         <View style={styles.deliverablesCard}>
           <AppText variant="subheading">Deliverables</AppText>
-          <AppText variant="body" tone="muted">The Backend AI gate checks these before your Submission reaches reviewers.</AppText>
+          <AppText variant="body" tone="muted">We listen for these before reviewers ever see your video.</AppText>
           <View style={styles.deliverableList}>
             {bounty.deliverables.map((deliverable, index) => (
               <View key={deliverable.id} style={styles.deliverableRow}>
                 <View style={styles.number}><AppText variant="caption">{index + 1}</AppText></View>
                 <AppText variant="bodyStrong" style={styles.deliverableText}>{deliverable.label}</AppText>
-                <Ionicons name="checkmark" size={18} color={colors.eucalyptus} />
               </View>
             ))}
           </View>
@@ -64,8 +67,9 @@ export default function AcceptanceScreen() {
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 20 },
   content: { paddingHorizontal: 20, paddingTop: spacing[6], paddingBottom: 180, gap: spacing[5] },
-  successIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
-  titleBlock: { gap: spacing[2] },
+  art: { height: 224, borderRadius: radii.lg },
+  successIcon: { position: 'absolute', left: spacing[4], bottom: -20, width: 56, height: 56, borderRadius: 28, borderWidth: 4, borderColor: colors.canvas, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' },
+  titleBlock: { gap: spacing[2], paddingTop: spacing[3] },
   payoutCard: { borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: spacing[5], flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   multiplier: { paddingHorizontal: spacing[3], paddingVertical: spacing[2], backgroundColor: colors.eucalyptusWash, borderRadius: radii.pill },
   deliverablesCard: { borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: spacing[4], gap: spacing[2] },

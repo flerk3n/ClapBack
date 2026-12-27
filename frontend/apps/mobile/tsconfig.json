@@ -4,11 +4,27 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@/assets/*": ["./assets/*"],
-      "@clapback/contracts": ["../../packages/contracts/src/index.ts"],
-      "@clapback/demo-data": ["../../packages/demo-data/src/index.ts"],
-      "@clapback/ui": ["../../packages/ui/src/index.ts"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ],
+      "@clapback/contracts": [
+        "../../packages/contracts/src/index.ts"
+      ],
+      "@clapback/demo-data": [
+        "../../packages/demo-data/src/index.ts"
+      ],
+      "@clapback/ui": [
+        "../../packages/ui/src/index.ts"
+      ],
+      "@clapback/phrase-matching": [
+        "../../../backend/src/shared/phraseMatching.ts"
+      ],
+      "zod": [
+        "./node_modules/zod"
+      ]
     }
   },
   "include": [

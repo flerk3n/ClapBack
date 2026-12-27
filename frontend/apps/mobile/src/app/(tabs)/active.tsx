@@ -1,9 +1,10 @@
 import { colors, radii, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppButton } from '@/components/app-button';
 import { AppText } from '@/components/app-text';
+import { BountyArt } from '@/components/bounty-art';
 import { Screen } from '@/components/screen';
 import { StatusPill } from '@/components/status-pill';
 import { useMockApp } from '@/state/mock-app-provider';
@@ -38,11 +39,9 @@ export default function ActiveScreen() {
                   ? router.push({ pathname: '/submission/[id]', params: { id: submission.id } })
                   : router.push({ pathname: '/acceptance/[id]', params: { id: acceptance.id } })}
                 style={({ pressed }) => [styles.taskCard, pressed && styles.pressed]}>
-                <View style={styles.productThumb}>
-                  <AppText variant="eyebrow" tone="inverse">{bounty.brandName.slice(0, 2).toUpperCase()}</AppText>
-                </View>
+                <BountyArt bountyId={bounty.id} style={styles.productThumb} />
                 <View style={styles.taskCopy}>
-                  <AppText variant="caption" tone="muted">{bounty.brandName} · {bounty.type}</AppText>
+                  <AppText variant="caption" tone="muted">{bounty.brandName}, {bounty.type === 'UGC' ? 'UGC' : 'Influencer'}</AppText>
                   <AppText variant="subheading" numberOfLines={1}>{bounty.productName}</AppText>
                   {submission ? <StatusPill status={submission.status} /> : (
                     <View style={styles.readyPill}><Ionicons name="videocam-outline" size={15} color={colors.coral} /><AppText variant="caption" tone="coral">Ready to upload</AppText></View>
@@ -64,7 +63,7 @@ const styles = StyleSheet.create({
   list: { gap: spacing[3], paddingBottom: spacing[8] },
   taskCard: { minHeight: 112, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: spacing[3], flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   pressed: { opacity: 0.84, transform: [{ scale: 0.99 }] },
-  productThumb: { width: 70, height: 84, borderRadius: radii.md, backgroundColor: colors.inkSoft, alignItems: 'center', justifyContent: 'center' },
+  productThumb: { width: 70, height: 84, borderRadius: radii.md },
   taskCopy: { flex: 1, gap: spacing[1] },
   readyPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingTop: spacing[1] },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[3], paddingBottom: 80 },

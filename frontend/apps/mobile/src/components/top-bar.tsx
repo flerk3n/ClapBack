@@ -1,5 +1,5 @@
 import { colors } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from './app-text';
 import { BrandMark } from './brand-mark';
