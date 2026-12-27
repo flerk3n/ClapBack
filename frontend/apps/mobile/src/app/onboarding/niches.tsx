@@ -1,6 +1,6 @@
 import { niches } from '@clapback/demo-data';
 import { colors, radii, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';

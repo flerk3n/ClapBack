@@ -1,4 +1,4 @@
-import { colors, spacing } from '@clapback/ui';
+import { colors } from '@clapback/ui';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from './app-text';
 

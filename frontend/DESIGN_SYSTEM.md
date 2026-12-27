@@ -2,7 +2,7 @@
 
 ## 1. Design direction
 
-Clapback should feel like a premium social product built for creators, not a crypto dashboard, gaming app, or generic hackathon interface.
+Clapback should feel like a premium social product built for creators, not a crypto dashboard, gaming app, or generic marketplace template.
 
 The visual language combines:
 
@@ -65,7 +65,7 @@ The palette is warm-neutral with one human accent and one trust accent.
 | `surfaceRaised` | `#FFFFFF` | High-emphasis floating elements |
 | `ink` | `#181816` | Primary text and strong controls |
 | `inkSoft` | `#494742` | Secondary text |
-| `inkMuted` | `#77736C` | Metadata and tertiary labels |
+| `inkMuted` | `#6B675F` | Metadata and tertiary labels |
 | `border` | `#E5E0D7` | Dividers and outlined controls |
 | `borderStrong` | `#CBC4B8` | Selected outlines and focused fields |
 
@@ -73,12 +73,13 @@ The palette is warm-neutral with one human accent and one trust accent.
 
 | Token | Value | Use |
 |---|---:|---|
-| `coral` | `#D9634C` | Primary action, accepted state, warm highlight |
-| `coralPressed` | `#BC4F3B` | Pressed primary control |
+| `coral` | `#C24E38` | Primary action, accepted state, warm highlight |
+| `coralPressed` | `#A5402C` | Pressed primary control |
+| `coralText` | `#AD4330` | Coral at text size, on canvas or a wash |
 | `coralWash` | `#F5DDD7` | Soft primary badge/background |
 | `eucalyptus` | `#356B60` | Trust, passed, eligible, positive state |
 | `eucalyptusWash` | `#DCEBE6` | Positive status background |
-| `amber` | `#A96F2B` | Pending and processing states |
+| `amber` | `#8A571C` | Pending and processing states |
 | `amberWash` | `#F4E7D2` | Pending status background |
 | `crimson` | `#A4423B` | Failed/error state |
 | `crimsonWash` | `#F2DCDA` | Failed/error background |
@@ -354,7 +355,7 @@ Behavior:
 - Warm Canvas background.
 - Oversized wordmark and compact mark.
 - One confident headline with generous whitespace.
-- Abstract stacked-card artwork, not stock creator photography.
+- Stacked bounty cards using product art, not stock creator photography.
 - Primary **Continue with Instagram**.
 - Secondary **Use demo creator** visibly marked Demo.
 - Privacy/metrics note in muted caption.
@@ -520,3 +521,16 @@ A screen is ready when:
 - motion reinforces rather than delays the task;
 - Android safe areas and back behavior are correct;
 - the screen looks intentional without relying on neon color, glassmorphism, or excessive gradients.
+
+## Website
+
+The landing page keeps the app's text face and mark and goes louder everywhere else.
+
+- **Colour:** each section is a studio set in one bounty's colour, a saturated field with a deep tone of the same hue for text. Values live in `bountyVisuals` in `@clapback/demo-data`. The hero takes the colour of whichever card is on top in the phone. No cream backgrounds outside the phone.
+- **Type:** Special Gothic Expanded One for headlines and large figures, DM Sans for everything else.
+- **Motion:** the deck deals out once on load. Everything else moves only in response to the visitor.
+- **Proof before claims:** every section shows the product working on sample data. No invented customers, numbers or quotes.
+
+## Product art
+
+Modelled and rendered by `frontend/art/render_products.py`. Portrait, product in the upper half, empty floor below for card text. One product, one colour, one light from the upper left.

@@ -1,10 +1,10 @@
 import type { Bounty } from '@clapback/contracts';
-import { bountyVisuals, niches } from '@clapback/demo-data';
+import { niches } from '@clapback/demo-data';
 import { colors, radii, shadows, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,23 +14,48 @@ import { Avatar } from '@/components/avatar';
 import { BountyCard } from '@/components/bounty-card';
 import { Chip } from '@/components/chip';
 import { Screen } from '@/components/screen';
+import { tellSite, useSiteRequests } from '@/lib/site-bridge';
 import { useMockApp } from '@/state/mock-app-provider';
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 5) return 'Up late';
+  if (hour < 12) return 'Good morning';
+  return hour < 18 ? 'Good afternoon' : 'Good evening';
+}
 
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
-  const { creator, bounties, acceptBounty, allNiches, selectedNicheIds, setCreatorNiches } = useMockApp();
+  const { creator, bounties, acceptances, acceptBounty, allNiches, selectedNicheIds, setCreatorNiches } = useMockApp();
   const [skippedIds, setSkippedIds] = useState<string[]>([]);
+  const [firstId, setFirstId] = useState<string | null>(null);
   const [details, setDetails] = useState<Bounty | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const { height } = useWindowDimensions();
-  const cardHeight = Math.max(420, Math.min(560, height - 315));
+  // What is left after the header, filter row, action buttons and tab bar.
+  const cardHeight = Math.max(360, Math.min(560, height - insets.top - insets.bottom - 268));
 
+  // Accepted Bounties move to Active, so the deck only holds decisions still to make.
   const available = useMemo(
-    () => bounties.filter((bounty) => !skippedIds.includes(bounty.id)),
-    [bounties, skippedIds],
+    () => bounties
+      .filter((bounty) => !skippedIds.includes(bounty.id) && !acceptances.some((item) => item.bountyId === bounty.id))
+      .sort((left, right) => Number(right.id === firstId) - Number(left.id === firstId)),
+    [acceptances, bounties, firstId, skippedIds],
   );
   const topBounty = available[0];
   const nextBounty = available[1];
+  const topBountyId = topBounty?.id ?? null;
+
+  useEffect(() => { tellSite({ type: 'card', bountyId: topBountyId }); }, [topBountyId]);
+  useSiteRequests((bountyId) => {
+    setDetails(null);
+    setFilterOpen(false);
+    setSkippedIds((current) => current.filter((id) => id !== bountyId));
+    setFirstId(bountyId);
+    const accepted = acceptances.find((item) => item.bountyId === bountyId);
+    if (accepted) router.push({ pathname: '/acceptance/[id]', params: { id: accepted.id } });
+    else router.navigate('/(tabs)/discover');
+  });
 
   const handleAccept = async (bounty: Bounty) => {
     const acceptance = await acceptBounty(bounty.id);
@@ -61,7 +86,7 @@ export default function DiscoverScreen() {
         <View style={styles.headerTitleArea}>
           <View style={styles.greetingRow}>
             <View style={styles.livePulse} />
-            <AppText variant="caption" tone="muted" style={{ letterSpacing: 1 }}>GOOD AFTERNOON</AppText>
+            <AppText variant="caption" tone="muted">{greeting()}, {creator.displayName.split(' ')[0]}</AppText>
           </View>
           <AppText variant="heading">Find your next take.</AppText>
         </View>
@@ -81,7 +106,7 @@ export default function DiscoverScreen() {
       <View style={styles.filterRow}>
         <View style={styles.liveDot} />
         <AppText variant="caption" tone="soft">
-          {available.length} Bounties matched to your niches
+          {available.length} {available.length === 1 ? 'Bounty' : 'Bounties'} {allNiches ? 'open right now' : 'matched to your niches'}
         </AppText>
         <Pressable
           style={styles.filterButton}
@@ -101,7 +126,6 @@ export default function DiscoverScreen() {
           <BountyCard
             key={nextBounty.id}
             bounty={nextBounty}
-            visual={bountyVisuals[nextBounty.id]!}
             active={false}
             cardHeight={cardHeight}
             onAccept={() => undefined}
@@ -113,7 +137,6 @@ export default function DiscoverScreen() {
           <BountyCard
             key={topBounty.id}
             bounty={topBounty}
-            visual={bountyVisuals[topBounty.id]!}
             cardHeight={cardHeight}
             onAccept={() => handleAccept(topBounty)}
             onSkip={() => handleSkip(topBounty.id)}
@@ -124,14 +147,15 @@ export default function DiscoverScreen() {
             <View style={styles.emptyIcon}><Ionicons name="checkmark" size={28} color={colors.eucalyptus} /></View>
             <AppText variant="heading">You’re all caught up.</AppText>
             <AppText variant="body" tone="soft" style={styles.center}>
-              Reset skipped bounties or adjust your niche filters to explore more.
+              {skippedIds.length > 0
+                ? 'Bring back the ones you skipped, or open the filter to see more niches.'
+                : 'Everything you accepted is waiting in Active.'}
             </AppText>
-            <AppButton
-              label="Reset skipped Bounties"
-              variant="secondary"
-              onPress={() => setSkippedIds([])}
-              style={styles.resetButton}
-            />
+            {skippedIds.length > 0 ? (
+              <AppButton label="Bring back skipped Bounties" variant="secondary" onPress={() => setSkippedIds([])} style={styles.resetButton} />
+            ) : (
+              <AppButton label="Go to Active" variant="secondary" onPress={() => router.navigate('/(tabs)/active')} style={styles.resetButton} />
+            )}
           </View>
         )}
       </View>
@@ -174,8 +198,7 @@ export default function DiscoverScreen() {
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetContent}>
             <View style={styles.sheetTitleRow}>
               <View style={styles.sheetTitleCopy}>
-                <AppText variant="eyebrow" tone="coral">DISCOVER PREFERENCES</AppText>
-                <AppText variant="title">Filter by Niche</AppText>
+                <AppText variant="title">Filter by niche</AppText>
               </View>
               <Pressable onPress={() => setFilterOpen(false)} style={styles.closeButton}>
                 <Ionicons name="close" size={21} color={colors.ink} />
@@ -197,7 +220,7 @@ export default function DiscoverScreen() {
                   Show all niches
                 </AppText>
                 <AppText variant="caption" tone={allNiches ? 'inverse' : 'muted'}>
-                  Discover all open brand Bounties
+                  Every open Bounty
                 </AppText>
               </View>
               <Ionicons
@@ -226,7 +249,7 @@ export default function DiscoverScreen() {
 
             {skippedIds.length > 0 ? (
               <AppButton
-                label={`Revisit ${skippedIds.length} Skipped Bounties`}
+                label={`Bring back ${skippedIds.length} skipped`}
                 variant="secondary"
                 icon="refresh"
                 onPress={() => {
@@ -237,7 +260,7 @@ export default function DiscoverScreen() {
             ) : null}
 
             <AppButton
-              label={`Show ${available.length} Matching Bounties`}
+              label={`Show ${available.length} ${available.length === 1 ? 'Bounty' : 'Bounties'}`}
               onPress={() => setFilterOpen(false)}
             />
           </ScrollView>
@@ -253,7 +276,7 @@ export default function DiscoverScreen() {
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.sheetContent, { paddingBottom: Math.max(insets.bottom, spacing[4]) + spacing[4] }]}>
               <View style={styles.sheetTitleRow}>
                 <View style={styles.sheetTitleCopy}>
-                  <AppText variant="eyebrow" tone="coral">{details.brandName} · {details.type}</AppText>
+                  <AppText variant="eyebrow" tone="coral">{details.brandName}, {details.type === 'UGC' ? 'UGC' : 'Influencer'}</AppText>
                   <AppText variant="title">{details.productName}</AppText>
                 </View>
                 <Pressable onPress={() => setDetails(null)} style={styles.closeButton}><Ionicons name="close" size={21} color={colors.ink} /></Pressable>

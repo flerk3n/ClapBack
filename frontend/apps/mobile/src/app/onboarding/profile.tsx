@@ -1,5 +1,5 @@
 import { colors, formatClapScore, formatFollowers, radii, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AppButton } from '@/components/app-button';
@@ -55,7 +55,7 @@ export default function ProfileConfirmationScreen() {
       <View style={styles.spacer} />
       <AppButton label="Choose your niches" icon="arrow-forward" onPress={() => router.push('/onboarding/niches')} />
       <AppText variant="caption" tone="muted" style={styles.footerNote}>
-        Followers determine eligibility. The Backend remains the source of truth for ClapScore and payout.
+        Your follower count sets your ClapScore, and your ClapScore multiplies Influencer payouts.
       </AppText>
     </Screen>
   );
@@ -68,8 +68,8 @@ const styles = StyleSheet.create({
   instagramBadge: { position: 'absolute', right: 0, bottom: 3, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.ink, borderWidth: 3, borderColor: colors.canvas, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center', maxWidth: 310 },
   handleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[1], marginTop: spacing[1] },
-  metricsCard: { marginTop: spacing[8], backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, padding: spacing[5], flexDirection: 'row' },
-  divider: { width: 1, backgroundColor: colors.border, marginHorizontal: spacing[3] },
+  metricsCard: { marginTop: spacing[8], backgroundColor: colors.ink, borderRadius: radii.lg, padding: spacing[5], flexDirection: 'row' },
+  divider: { width: 1, backgroundColor: 'rgba(255,255,255,0.14)', marginHorizontal: spacing[3] },
   eligibleCard: { marginTop: spacing[4], borderRadius: radii.lg, backgroundColor: colors.eucalyptusWash, padding: spacing[4], flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   eligibleIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(53,107,96,0.10)', alignItems: 'center', justifyContent: 'center' },
   eligibleCopy: { flex: 1, gap: 2 },

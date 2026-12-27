@@ -2,7 +2,7 @@
 
 > Canonical project snapshot for implemented capabilities, validation, integration blockers, and next actions.
 >
-> Last updated: 2026-08-30
+> Last updated: 2026-12-27
 
 ## Executive summary
 
@@ -10,16 +10,20 @@ Clapback is focused on one working demo loop rather than a production marketplac
 
 Extra review videos require no Bounty IDs, admin token, or upload command. The operator places two to four manually curated Uniqlo men's T-shirt MP4s under 1 minute in `backend/demo-videos/`. When a real Uniqlo Submission reaches `AI_PASSED` and human review starts, the Backend treats those folder files as pre-approved fixtures and combines them with the Creator video. Other Bounties never load this folder. The Review Round remains capped at five videos total.
 
-A finite local HTTP smoke passed the scoped workflow in `TRANSCRIPTION_MODE=mock`: six Bounties included Uniqlo, a real Uniqlo multipart upload preserved `durationSeconds: 29`, and its Review Round contained that upload plus the three existing folder MP4s. A GlowPop round in the same process contained only its Creator upload, proving the folder guard. A focused no-network verifier smoke confirmed that `tshirt`, `nice tee`, and `XYZ oversized T-shirt` pass at 80% confidence without brand, gender, fit, or styling language; outfit-only and empty transcripts fail; and unknown or exactly 60-second durations still fail. Backend/mobile builds and mobile lint pass.
+Finite local HTTP smokes passed the scoped workflow in `TRANSCRIPTION_MODE=mock`: the real Uniqlo upload and folder fixtures joined its Review Round while GlowPop remained isolated. With the current two files, `demo1.mp4` resolves to **Ethan Brooks**, `demo2.mp4` resolves to **Liam Carter**, and the real upload remains **Maya Chen** across the reviewer feed and authenticated/public Scoreboards. Repeat review start remains idempotent, and Acceptance restoration still returns the real upload. A focused no-network verifier smoke confirmed that `tshirt`, `nice tee`, and `XYZ oversized T-shirt` pass at 80% confidence without brand, gender, fit, or styling language; outfit-only and empty transcripts fail; and unknown or exactly 60-second durations still fail. Backend/mobile builds and mobile lint pass.
 
 | Area | Status | Summary |
 | --- | --- | --- |
 | Creator mobile | Demo path implemented; live runtime check pending | Existing screens call real local auth, Niche, Bounty, Acceptance, multipart upload with picker duration, polling, review, and Scoreboard APIs |
 | Upload and AI | Local path implemented | Creator MP4 runs through direct-video transcription plus phrase, relevance, and deterministic maximum-duration Deliverable verification |
-| Extra demo videos | Implemented and Bounty-scope-smoke-tested | Up to four alphabetically selected MP4s from `backend/demo-videos/` join only the Uniqlo Men's Outfit Haul Bounty as pre-approved fixtures |
+| Extra demo videos | Implemented and Bounty-scope-smoke-tested | Up to four alphabetically selected MP4s join only Uniqlo; the first two fixture rows use Ethan Brooks and Liam Carter while the real upload keeps Maya Chen |
 | Human review | Implemented and locally smoke-tested | Express serves vertical videos, brand asks, anonymous Ratings, and closed-round results at `/review/:token` |
 | QR and Scoreboard | Implemented and locally smoke-tested | Backend generates QR data; mobile stops review and displays Backend-ranked video rows |
 | Durable infrastructure | Deferred | Supabase, TUS, persistence, webhooks, OAuth, deployment hardening, and real payouts are outside the demo gate |
+
+### Website and browser build (2026-12-27)
+
+`frontend/apps/web` is the landing page. The phone on it is the real Expo app, exported for web and answered by `api.web.ts`, an in-browser stand-in for the API. The reviewer page on the site is the same `backend/public/review.html` with an in-browser API loaded ahead of it. Everything on the site is sample data and labelled that way. It is live at https://getclapback.pages.dev on Cloudflare Pages.
 
 ## Repository state
 
@@ -28,7 +32,7 @@ A finite local HTTP smoke passed the scoped workflow in `TRANSCRIPTION_MODE=mock
 - Folder-backed review baseline: `e44feb0` — `feat(demo): load extra review videos from folder`.
 - The three pre-existing edits in `frontend/apps/mobile/eslint.config.js`, `frontend/apps/mobile/package.json`, and `frontend/apps/mobile/package-lock.json` remain unrelated and must stay outside focused demo commits.
 
-## Active demo architecture
+## Active architecture
 
 ```text
 Expo Creator app
@@ -76,6 +80,7 @@ Location: `backend`
 - `MAX_DURATION` uses strict `<` semantics; the Uniqlo Creator upload must report a finite duration under 1 minute, while unknown or exactly 60 seconds fails.
 - At review start, `DEMO_VIDEOS_DIR` defaults to `backend/demo-videos/` relative to the Backend working directory.
 - The Backend reads regular `.mp4` files alphabetically and uses at most four only when the active Bounty is Uniqlo Men's Outfit Haul.
+- Stable fixture-only users map alphabetical slots to Ethan Brooks then Liam Carter, alternating for optional third/fourth fixtures; Maya Chen remains exclusive to the real Creator upload.
 - Folder files receive pre-approved Deliverable checks and join the Uniqlo Bounty automatically; they are manually curated rather than media-probed.
 - Internal review-fixture identity keeps those folder candidates out of Creator Acceptance `latestSubmission` restoration.
 - Repeating review start does not recreate or duplicate the folder candidates.
@@ -109,6 +114,8 @@ Location: `backend/public/review.html`
    02-second.mp4
    03-third.mp4
    ```
+
+   The first two alphabetical files display as Ethan Brooks and Liam Carter; optional third/fourth files repeat that order.
 
 3. Accept the Uniqlo Men's Outfit Haul Bounty, upload the real Creator video in mobile, and wait for `AI_PASSED`.
 4. Tap **Start human review**. The folder videos are added automatically to the Uniqlo round; starting review for another Bounty never loads them.
@@ -168,6 +175,14 @@ Focused Gemini-only configuration smoke verified:
 2. Deterministic spoken-phrase verification still passes without invoking an LLM.
 3. The Backend package has no OpenAI dependency.
 
+Focused fixture-identity HTTP smoke verified:
+
+1. The current folder contains `demo1.mp4` and `demo2.mp4`; the reviewer feed maps them to Ethan Brooks and Liam Carter while the real upload remains Maya Chen.
+2. Stable fixture Creator IDs remain separate from the real Creator and preserve the real upload as Acceptance `latestSubmission`.
+3. Repeating review start returns the same round without duplicating fixture Submissions.
+4. Authenticated and public closed-round Scoreboards return all three correct display names.
+5. The smoke used seeded in-memory state and made no ElevenLabs or Gemini request.
+
 Scoped local HTTP smoke verified:
 
 1. Creator login, six-Bounty retrieval, and Uniqlo Acceptance.
@@ -195,14 +210,13 @@ Not yet validated:
 | Real provider path is untested | Mock mode proves orchestration but not ElevenLabs credentials, codec support, latency, transcript wording, or a live Gemini 2.5 Flash response | Run one prepared Android MP4 with ElevenLabs and Gemini keys |
 | Integrated Expo journey has not been rerun | Static checks cannot prove picker permissions, XHR progress, navigation, polling, QR rendering, or Scoreboard layout | Run the complete Creator flow in the emulator/device |
 | Cross-device QR reachability is unproven | A QR using `localhost` or `10.0.2.2` will fail on audience phones | Use LAN/tunnel `PUBLIC_BASE_URL` and scan from another phone |
-| Presentation assets are not finalized | The three existing folder MP4s are loaded, but the Backend does not prove their duration or visual content | Manually confirm each final fixture shows a men's T-shirt, is under 1 minute, and plays before the demo |
+| Presentation assets are not finalized | The two existing folder MP4s are loaded, but the Backend does not prove their duration or visual content | Manually confirm each final fixture shows a men's T-shirt, is under 1 minute, and plays before the demo |
 
 ### P1 — useful but not required
 
 - Picker-reported duration is trusted in the controlled demo; forged multipart metadata could bypass a production duration policy.
 - Men's T-shirt relevance is inferred from transcript/LLM text only; the Backend does not inspect video frames, so a visually shown T-shirt without a spoken transcript reference cannot pass the current check.
 - Add visible request errors and disable repeat taps on slower screens.
-- Add distinct fixture Creator display names if the Scoreboard should show different people; it is currently video-wise and filenames distinguish rows.
 - Add a simple reset control if repeated demos in one Backend process become cumbersome.
 - Decide whether to retain or revert the unrelated mobile package/ESLint edits.
 
@@ -222,6 +236,24 @@ Not yet validated:
 6. Freeze the demo environment; do not resume production infrastructure work unless the demo requires it.
 
 ## Change log
+
+### 2026-12-27 — Landing page, browser build and app polish
+
+- Added the Vite landing page with the running app, an editable transcript check, a live review round and a payout calculator.
+- Added an in-browser API for web builds, including sample takes that fail and pass, and review rounds shared between the app, the reviewer page and the site.
+- Phrase checks now accept what transcription really returns: "Glow Pop", "twenty percent off", "clap twenty". Added the first backend tests.
+- Review rounds report a live rating and reviewer count. Scores stay hidden until the round closes.
+- Rebuilt the reviewer page: on brand, brief shown once instead of before every video, moves on after a rating, no HTML built from strings.
+- Fixed in the app: card drags were swallowed by the tap target on web, mixed animation drivers on one value, invisible numbers on the profile confirmation screen, accepted bounties staying in the deck, a fixed "Good afternoon", clipped tab labels, unhandled sign-in failure.
+- Replaced drawn shapes with rendered product art. Removed development wording from every screen.
+- Fixed on a second pass: the niche filter ignored UGC bounties, a clean clone failed the mobile typecheck, refreshing the web app left it, the web app stretched on desktop, small text and buttons missed AA contrast, and the app still had Expo's icon. Removed the unused reviewer simulator and a dead Notifications row.
+- Passed: Android and iOS bundle exports, backend typecheck and 4 tests, a backend HTTP run from upload to scoreboard with the new reviewer page, mobile typecheck and lint, web typecheck and 3 tests, and scripted browser runs of the app and site. Not run: iOS or Android device, real ElevenLabs or Gemini calls.
+
+### 2026-08-30 — Distinct demo fixture Creators
+
+- Added stable fictional fixture users Ethan Brooks and Liam Carter and assigned them to the first two alphabetically selected Uniqlo folder videos without changing Maya Chen's real upload identity.
+- Preserved Uniqlo-only attachment, optional four-fixture support through deterministic name alternation, repeat-start idempotency, and real Acceptance `latestSubmission` restoration.
+- Passed Backend build, mobile typecheck/lint, `git diff --check`, and a finite local HTTP smoke covering reviewer feed plus authenticated/public Scoreboard names.
 
 ### 2026-08-30 — Permissive Deliverable-focused relevance
 

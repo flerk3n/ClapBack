@@ -17,7 +17,7 @@ router.get('/', authMiddleware, (req: Request, res: Response): void => {
     const visibleBounties = (user.allNiches || user.nicheIds.length === 0)
       ? db.getBounties()
       : db.getBounties().filter(
-          bounty => bounty.type === 'UGC' || bounty.nicheIds.some(nicheId => user.nicheIds.includes(nicheId)),
+          bounty => bounty.nicheIds.some(nicheId => user.nicheIds.includes(nicheId)),
         );
     list(res, req, visibleBounties.map(bounty => mapBounty(bounty, user)));
   } catch (error) {

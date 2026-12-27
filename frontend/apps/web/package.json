@@ -1,0 +1,26 @@
+{
+  "name": "@clapback/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-review.mjs",
+    "build:app": "node scripts/build-app.mjs",
+    "dev": "npm run sync && vite",
+    "typecheck": "npm run sync && tsc --noEmit",
+    "test": "node --test --experimental-strip-types test/*.test.ts",
+    "build:site": "npm run sync && tsc --noEmit && vite build",
+    "build": "npm run build:app && npm run build:site",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "6.0.0",
+    "@fontsource/special-gothic-expanded-one": "6.0.0",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

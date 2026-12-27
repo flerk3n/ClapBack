@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Generated: the exported Expo app, and the reviewer page copied from backend/public
+public/app/
+review/

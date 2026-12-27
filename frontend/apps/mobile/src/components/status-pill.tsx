@@ -1,6 +1,6 @@
 import { type SubmissionStatusValue, creatorSubmissionLabels } from '@clapback/contracts';
 import { colors, radii, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from './app-text';
 

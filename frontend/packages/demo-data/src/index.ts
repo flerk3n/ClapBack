@@ -168,18 +168,21 @@ export const demoBounties: Bounty[] = bountySchema.array().parse([
   },
 ]);
 
+/** Studio colours for each bounty: the set the product was shot on, and a deep tone that reads on it. */
 export type BountyVisual = {
   colors: readonly [string, string, ...string[]];
-  accent: string;
-  motif: 'orb' | 'shoe' | 'bowl' | 'mic' | 'tote';
-  productLabel: string;
+  field: string;
+  deep: string;
 };
 
 export const bountyVisuals: Record<string, BountyVisual> = {
-  'b4fd66c8-8434-4a12-814b-b9c04f835900': { colors: ['#D8B8AC', '#A76556', '#50332E'], accent: '#F7E7DF', motif: 'orb', productLabel: 'HYDRA' },
-  'ccfbe460-c852-49f8-a2fd-0032e7553f61': { colors: ['#AAB5A3', '#536B5D', '#263A32'], accent: '#EDF0E7', motif: 'shoe', productLabel: 'FORM 02' },
-  '4cd42158-b24b-493b-b945-87385627a735': { colors: ['#E0B56F', '#AD673D', '#5C3029'], accent: '#FFF0CF', motif: 'bowl', productLabel: 'CRUNCH' },
-  '8b0cce8a-761e-40e4-930e-1941a670f920': { colors: ['#A8B7BB', '#5C737A', '#2D3D42'], accent: '#E8F0F1', motif: 'mic', productLabel: 'MINI' },
-  [UNIQLO_MENS_OUTFIT_HAUL_BOUNTY_ID]: { colors: ['#D7D7D2', '#8B8E89', '#383A38'], accent: '#F7F7F2', motif: 'tote', productLabel: 'OUTFIT' },
-  '195509a2-2a00-4ba5-bf4a-383599e5cc64': { colors: ['#C9B89F', '#8B7055', '#493A2C'], accent: '#F4EBDD', motif: 'tote', productLabel: 'CARRY' },
+  'b4fd66c8-8434-4a12-814b-b9c04f835900': { colors: ['#E8848C', '#F7A9AC'], field: '#F59AA1', deep: '#4D0F1C' },
+  'ccfbe460-c852-49f8-a2fd-0032e7553f61': { colors: ['#3F8A62', '#5FB385'], field: '#58B083', deep: '#0B3322' },
+  '4cd42158-b24b-493b-b945-87385627a735': { colors: ['#E79A1D', '#FBC947'], field: '#FBBE36', deep: '#47200A' },
+  '8b0cce8a-761e-40e4-930e-1941a670f920': { colors: ['#4F7FD9', '#8FB4F7'], field: '#85AEF8', deep: '#0C2150' },
+  [UNIQLO_MENS_OUTFIT_HAUL_BOUNTY_ID]: { colors: ['#A9A69E', '#D9D6CE'], field: '#D3D0C8', deep: '#23242A' },
+  '195509a2-2a00-4ba5-bf4a-383599e5cc64': { colors: ['#9871CF', '#C9ABF0'], field: '#C2A3F0', deep: '#2E1361' },
 };
+
+export * from './sample-takes';
+export * from './review-round';

@@ -1,282 +1,172 @@
-# ClapBack
+# Clapback
 
-**A demo-first creator bounty platform: discover a campaign, upload real UGC, verify the brand ask, collect human ratings, and see the final scoreboard.**
+**Swipe right on your next brand deal.**
 
-ClapBack combines an Expo creator app with a local Express backend and a lightweight QR-linked reviewer page. The current repository is intentionally optimized for one complete, presentation-ready loop rather than production infrastructure.
+Clapback is a mobile app for creators who make ads. Pick a paid brief, film it your way, and let real people decide which video wins.
 
-## What works today
+**[Try it in your browser at getclapback.pages.dev](https://getclapback.pages.dev)**. The phone on the page is the real app, running on sample data.
 
-- Demo Creator sign-in and persisted mobile session
-- Niche selection and swipe-based Bounty discovery
-- Bounty Acceptance and active-task restoration
-- Real MP4 selection, preview, multipart upload, and byte progress
-- ElevenLabs transcription or deterministic mock transcription
-- Deterministic phrase and maximum-duration Deliverable checks
-- Semantic relevance verification using **Gemini 2.5 Flash only**
-- QR-linked vertical reviewer feed with anonymous 1–5 Ratings
-- Creator-controlled review close and frozen video-wise Scoreboard
-- Automatic, pre-approved Uniqlo fixture videos from `backend/demo-videos/`
+![Swiping through briefs in the Clapback app, on its landing page](docs/images/landing.gif)
 
-## Demo journey
+Brands usually pick creators by follower count and hope the video works. Clapback turns that around. A video first has to cover what the brand asked for, and then an audience ranks it.
 
-```text
-Creator signs in
-  -> selects Niches
-  -> accepts a Bounty
-  -> uploads a real MP4
-  -> watches transcription and verification progress
-  -> starts human review after AI_PASSED
-  -> shares or opens the QR review page
-  -> reviewers rate each video
-  -> Creator stops review
-  -> mobile displays the ranked Scoreboard
-```
+## How it works
 
-The featured demo Bounty is **Uniqlo — Men's Outfit Haul**:
+![Five app screens: the swipe deck, an accepted brief, a video that missed one requirement, a review round with a QR code, and the final result](docs/images/screens.webp)
 
-- Show and describe a men's T-shirt.
-- Keep the Creator video strictly under one minute (`durationSeconds < 60`).
-- Combine the real Creator upload with up to four curated fixture videos for review.
+1. **Swipe.** Every brief is a card with the price on it. Accept it or skip it.
+2. **Upload.** The video is turned into text and checked for each thing the brand asked for. If something is missing, the app says what, and the creator tries again.
+3. **Get rated.** Videos that pass go into a round of up to five. Anyone who scans the QR code can rate them from 1 to 5. No account, nothing to install.
+4. **See who won.** The creator closes the round and the scoreboard is final. Scores stay hidden until then.
 
-## Architecture
+There are two kinds of brief. **UGC** pays everyone the same. **Influencer** multiplies the price by the creator's ClapScore:
 
-```text
-Expo Creator app
-  -> Express API
-  -> local MP4 storage
-  -> ElevenLabs transcription (or mock transcript)
-  -> deterministic Deliverable checks
-  -> Gemini 2.5 Flash relevance check
-  -> AI_PASSED
-  -> Express-served reviewer page
-  -> anonymous Ratings
-  -> frozen Scoreboard
-```
-
-| Layer | Location | Responsibility |
+| Followers | ClapScore | A $200 Influencer brief pays |
 | --- | --- | --- |
-| Creator mobile | `frontend/apps/mobile` | Auth, Bounties, Acceptances, upload, processing status, QR controls, Scoreboard |
-| Shared contracts | `frontend/packages/contracts` | Canonical Zod schemas and TypeScript API models |
-| Demo data | `frontend/packages/demo-data` | Mobile fixture data and stable Bounty visuals |
-| Backend | `backend` | Auth, in-memory state, uploads, verification, review rounds, Ratings, Scoreboard |
-| Reviewer page | `backend/public/review.html` | Mobile-first vertical video review experience |
-| Canonical status | `docs/PROJECT_STATUS.md` | Implemented capabilities, validation, blockers, and next actions |
+| Under 10,000 | 1.0x | Not open yet |
+| 10,000 to 49,999 | 1.5x | $300 |
+| 50,000 and up | 2.0x | $400 |
 
-### Deliberate demo constraints
+## Run it on your computer
 
-The active implementation uses in-memory state, local disk, public local playback, picker-reported duration, and manually approved folder fixtures. Supabase, durable jobs, private storage, signed uploads, production OAuth, frame-level visual inspection, and real payouts are deferred.
-
-## Prerequisites
-
-- Node.js and npm
-- Expo Go on the test phone, or an Android emulator
-- Android Platform Tools (`adb`) for USB-connected Android testing
-- A Gemini API key for Bounties with `RELEVANCE` Deliverables
-- An ElevenLabs API key only when using real transcription
-
-## Installation
-
-Install Backend dependencies:
+You need [Node.js](https://nodejs.org) 22 or newer and Git. Start by getting the code:
 
 ```bash
-cd backend
-npm install
-cp .env.example .env
+git clone https://github.com/flerk3n/ClapBack.git
+cd ClapBack
 ```
 
-Install mobile dependencies:
+Then choose one:
+
+| | What you get | Also needs |
+| --- | --- | --- |
+| **A. In your browser** | The landing page and the full app, on sample data | Nothing |
+| **B. On a phone or emulator** | The native app with a real backend and real uploads | Expo Go, an Android emulator or an iOS simulator |
+
+### A. In your browser
 
 ```bash
 cd frontend/apps/mobile
 npm install
-cp .env.example .env
+cd ../web
+npm install
+npm run build
+npm run preview
 ```
 
-Never commit either generated `.env` file.
+Open the address it prints, usually `http://localhost:4173`. You should see the page in the GIF above. The phone on it is the real app, so try the whole loop:
 
-## Environment configuration
+1. Swipe the GlowPop card right, then tap **Upload now**.
+2. Choose the take that forgets the code. It gets sent back, and the app says why.
+3. Try again with the other take. It passes.
+4. Tap **Start human review**, then **Open reviewer page**, and rate the videos.
+5. Close the round and see who won.
 
-### Backend — `backend/.env`
+### B. On a phone or emulator
 
-Generate a local JWT secret:
+No API keys needed. By default the backend uses a stand-in transcript that passes the GlowPop brief.
 
-```bash
-openssl rand -hex 32
-```
-
-Then configure:
-
-```env
-PORT=3001
-PUBLIC_BASE_URL=http://localhost:3001
-JWT_SECRET=<paste-the-generated-secret>
-DEMO_CREATOR_PIN=1234
-DEMO_ADMIN_PIN=5678
-
-TRANSCRIPTION_MODE=mock
-MOCK_TRANSCRIPT=Here is the men's T-shirt from my Uniqlo haul
-ELEVENLABS_API_KEY=
-
-GEMINI_API_KEY=<your-google-ai-studio-key>
-
-USE_IN_MEMORY_DB=true
-UPLOADS_DIR=uploads
-DEMO_VIDEOS_DIR=demo-videos
-```
-
-The PINs are local demo passwords. `EXPO_PUBLIC_DEMO_CREATOR_PIN` in the mobile app must exactly match `DEMO_CREATOR_PIN`.
-
-For real transcription, switch to:
-
-```env
-TRANSCRIPTION_MODE=elevenlabs
-MOCK_TRANSCRIPT=
-ELEVENLABS_API_KEY=<your-elevenlabs-key>
-```
-
-Gemini relevance verification is locked to `gemini-2.5-flash`. There is no OpenAI or keyword-heuristic relevance fallback. A missing key, failed provider call, or invalid Gemini response causes the Submission to enter `PROCESSING_ERROR` rather than silently changing models.
-
-### Mobile — `frontend/apps/mobile/.env`
-
-Android emulator:
-
-```env
-EXPO_PUBLIC_API_URL=http://10.0.2.2:3001
-EXPO_PUBLIC_DEMO_CREATOR_PIN=1234
-```
-
-Physical phone over the same LAN:
-
-```env
-EXPO_PUBLIC_API_URL=http://<your-mac-lan-ip>:3001
-EXPO_PUBLIC_DEMO_CREATOR_PIN=1234
-```
-
-On macOS, find the Wi-Fi address with:
-
-```bash
-ipconfig getifaddr en0
-```
-
-Set Backend `PUBLIC_BASE_URL` to the same reachable host when a separate phone must open the reviewer URL.
-
-## Running locally
-
-Start the Backend in one terminal:
+**1. Start the backend.** From the `ClapBack` folder:
 
 ```bash
 cd backend
+npm install
+npm run setup
 npm run dev
 ```
 
-Start Expo in another terminal:
+You should see `Clapback API running on http://localhost:3001`. Leave it running.
+
+**2. Tell the app where the backend is.** In a second terminal, from the `ClapBack` folder:
 
 ```bash
 cd frontend/apps/mobile
+npm install
+cp .env.example .env
+```
+
+Open `.env` and set `EXPO_PUBLIC_API_URL` for your device:
+
+| Running on | Value |
+| --- | --- |
+| Android emulator | `http://10.0.2.2:3001` (already set) |
+| iOS simulator | `http://localhost:3001` |
+| Your own phone | `http://<your computer's Wi-Fi address>:3001`, with the phone on the same Wi-Fi |
+
+**3. Start the app.**
+
+```bash
 npm start
 ```
 
-Backend health check:
+Press `a` for Android or `i` for iOS, or scan the code with Expo Go on your phone.
 
-```bash
-curl http://localhost:3001/health
-```
+**4. Upload something.** Accept the **GlowPop** brief and upload any MP4 from the device. If you need one, use `frontend/apps/web/public/media/serum-1.mp4`: dragging it onto the emulator or simulator window copies it over.
 
-### USB-connected Android workflow
+For real transcription, AI topic checks, USB debugging and hosting, see [docs/SETUP.md](docs/SETUP.md).
 
-`localhost` on a phone normally points to the phone itself. Android USB reverse forwarding maps phone-local ports back to the Mac:
+### If something goes wrong
 
-```bash
-adb reverse tcp:3001 tcp:3001
-adb reverse tcp:8081 tcp:8081
-```
-
-Use this mobile configuration:
-
-```env
-EXPO_PUBLIC_API_URL=http://127.0.0.1:3001
-EXPO_PUBLIC_DEMO_CREATOR_PIN=1234
-```
-
-Start Expo with a clean Metro cache:
-
-```bash
-cd frontend/apps/mobile
-npm start -- --localhost --clear
-```
-
-Open `exp://127.0.0.1:8081` in Expo Go. USB forwarding lasts only while the device remains connected; rerun the two `adb reverse` commands after reconnecting.
-
-To reset Expo Go completely, including stored demo auth tokens:
-
-```bash
-adb shell pm clear host.exp.exponent
-```
-
-A second reviewer phone cannot use the first phone's USB forwarding. For cross-device QR review, use the Mac's LAN IP or an HTTPS tunnel in `PUBLIC_BASE_URL` and ensure the host firewall permits inbound traffic.
-
-## Uniqlo demo fixture videos
-
-Place two to four curated MP4s in:
-
-```text
-backend/demo-videos/
-```
-
-Recommended names:
-
-```text
-01-look.mp4
-02-layering.mp4
-03-weekend-fit.mp4
-```
-
-Rules:
-
-- Fixtures attach only to the Uniqlo Men's Outfit Haul Bounty.
-- Files are selected alphabetically, with at most four fixtures.
-- Each fixture must show a men's T-shirt and be under one minute.
-- Fixtures are manually pre-approved; the Backend does not transcribe, inspect, or derive duration from them.
-- Starting review repeatedly does not duplicate them.
-- Local MP4s in this folder are ignored by Git.
-
-The resulting round contains one real Creator upload plus the curated fixtures, capped at five videos total.
-
-## Verification behavior
-
-| Deliverable kind | Verification |
+| What you see | What to do |
 | --- | --- |
-| `SPOKEN_PHRASE` | Deterministic transcript matching |
-| `MAX_DURATION` | Deterministic strict duration comparison |
-| `RELEVANCE` | Deliverable-focused Gemini 2.5 Flash response only |
+| `Network request failed` or `Could not reach the Clapback Backend` | Check the backend is running and `EXPO_PUBLIC_API_URL` matches your device in the table above. Restart `npm start` after changing `.env` |
+| Works on the emulator, not on your phone | Use your computer's Wi-Fi address, not `localhost`, and allow port 3001 through its firewall |
+| `Invalid Creator PIN` | `EXPO_PUBLIC_DEMO_CREATOR_PIN` in the app must match `DEMO_CREATOR_PIN` in `backend/.env` |
+| `JWT_SECRET must be explicitly configured` | Run `npm run setup` in `backend` |
+| A video ends in "Processing problem" | That brief needs a topic check, which needs a Gemini key. GlowPop works without one |
+| The review QR code won't open on another phone | Set `PUBLIC_BASE_URL` in `backend/.env` to your computer's Wi-Fi address and restart the backend |
+| The page loads but the phone on it stays still | Run `npm run build` in `frontend/apps/web` again. It exports the app into the page |
 
-Relevance checks use the Bounty brief as context but pass or fail only against each explicit Deliverable. For the Uniqlo check, any clear transcript reference to a T-shirt, tshirt, or tee—including wording such as “XYZ oversized T-shirt”—passes without requiring the Creator to also say Uniqlo, men's, fit, or styling details. Confidence percentages are evidence-quality indicators, not pass thresholds.
+## What's inside
 
-The current verifier evaluates transcripts rather than video frames, so visual-only T-shirt presence without a spoken transcript reference is not confirmed. The Uniqlo duration rule is strict: `59.99` seconds passes, while `60` seconds or unknown duration fails. The current mobile demo trusts duration reported by the Expo picker; production-grade media probing is deferred.
-
-## Validation
-
-Run the focused checks before presenting:
-
-```bash
-cd backend
-npm run build -- --noEmit
-
-cd ../frontend/apps/mobile
-npm run typecheck
-npm run lint
+```mermaid
+flowchart LR
+  A[Creator app<br/>Expo, React Native] -->|MP4 upload| B[API<br/>Express]
+  B --> C[Transcription<br/>ElevenLabs]
+  C --> D{Covers<br/>the brief?}
+  D -->|no, here's what's missing| A
+  D -->|yes| E[Review page<br/>QR code, no login]
+  E -->|ratings| F[Scoreboard]
+  F --> A
 ```
 
-For current observed validation, known limitations, and presentation blockers, see [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md).
+A brief can ask for three kinds of thing, and each is checked differently:
 
-## Project documentation
+| The brand asks for | How it is checked |
+| --- | --- |
+| An exact phrase | Matched on whole words, the way people say them. "Clap twenty" counts as `CLAP20`, "Glow Pop" as `GlowPop` |
+| A topic | Gemini 2.5 Flash reads the transcript and has to give its evidence. A bad or missing answer never counts as a pass |
+| A maximum length | Compared with the clock. Under 60 seconds means 59.9 passes and 60 does not |
 
-- [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) — canonical current state and next actions
-- [`docs/INTEGRATION_CONTRACT.md`](docs/INTEGRATION_CONTRACT.md) — active Client/Backend contract
-- [`TECHNICAL_PLAN.md`](TECHNICAL_PLAN.md) — architecture and delivery plan
-- [`docs/BACKEND_PLATFORM_PLAN.md`](docs/BACKEND_PLATFORM_PLAN.md) — Backend scope and deferred production design
-- [`docs/FRONTEND_APP_PLAN.md`](docs/FRONTEND_APP_PLAN.md) — creator/reviewer application plan
+| Folder | What it is |
+| --- | --- |
+| `frontend/apps/mobile` | The creator app |
+| `frontend/apps/web` | The landing page, with the app inside it |
+| `frontend/packages` | Shared Zod contracts, design tokens and sample data |
+| `frontend/art` | The Blender script behind every product image and sample clip |
+| `backend` | API, checks, review rounds and the reviewer page |
 
-## Security and scope
+Everything is TypeScript, apart from the Blender script. The app and the landing page share one codebase: Metro swaps the API client for an in-browser version when it builds for the web, so what you see on the page can't drift from what runs on a phone.
 
-This repository is a local demo, not a production deployment. Demo PINs are intentionally simple, CORS and local playback are permissive, state is reset when the Backend restarts, and `.env` files must remain local. Do not reuse demo secrets or expose this configuration as a public production service.
+## Where it stands
+
+The whole loop works, from first swipe to final scoreboard. The live site runs on sample data, and it is not a finished product yet:
+
+- Payouts are simulated
+- Sign-in opens a sample creator. Instagram sign-in is next
+- Data lives in memory and resets when the backend restarts
+- Checks read what is said, not what is shown
+
+[docs/PLAN.md](docs/PLAN.md) has the roadmap and [docs/DECISIONS.md](docs/DECISIONS.md) explains the choices so far. The backend is built for local use: CORS is open and the PINs are simple, so don't put it on the public internet as it is.
+
+GlowPop, Aster Run, Nori House, Softbyte and Still Sunday are made-up brands.
+
+## Working on it
+
+| | Check |
+| --- | --- |
+| `backend` | `npm run typecheck && npm test` |
+| `frontend/apps/mobile` | `npm run typecheck && npm run lint` |
+| `frontend/apps/web` | `npm run typecheck && npm test` |
+
+Start with [AGENTS.md](AGENTS.md) for conventions, [the design system](frontend/DESIGN_SYSTEM.md) for how it should look, and [the integration contract](docs/INTEGRATION_CONTRACT.md) for the API.

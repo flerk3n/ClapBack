@@ -32,8 +32,8 @@ app.get('/health/ready', (req, res) => ok(res, req, { status: 'ready', mode: 'in
 app.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'ClapBack API',
-    version: '1.0.0-hackathon',
+    service: 'Clapback API',
+    version: '1.0.0',
     timestamp: new Date().toISOString(),
   });
 });
@@ -60,7 +60,7 @@ app.use((error: unknown, req: express.Request, res: express.Response, _next: exp
 });
 
 app.listen(PORT, () => {
-  console.log(`ClapBack API running on http://localhost:${PORT}`);
+  console.log(`Clapback API running on http://localhost:${PORT}`);
 });
 
 export default app;

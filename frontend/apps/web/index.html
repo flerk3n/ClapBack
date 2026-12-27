@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clapback: swipe right on your next brand deal</title>
+  <meta name="description" content="Clapback is a mobile app for creators who make ads. Pick a paid brief, film it your way, and let real people decide which video wins. Try the app in your browser." />
+  <meta name="theme-color" content="#F59AA1" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Clapback: swipe right on your next brand deal" />
+  <meta property="og:description" content="Pick a paid brief, film it your way, and let real people decide which video wins." />
+  <meta property="og:image" content="https://getclapback.pages.dev/og.jpg" />
+  <meta property="og:url" content="https://getclapback.pages.dev/" />
+  <link rel="canonical" href="https://getclapback.pages.dev/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" as="image" href="/art/poster.webp" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="hero" id="top">
+    <header class="nav wrap">
+      <a class="brand" href="#top"><img src="/favicon.svg" alt="" width="36" height="36" />Clapback</a>
+      <nav aria-label="Main">
+        <a href="#check">The check</a>
+        <a href="#review">The review</a>
+        <a href="#pay">The pay</a>
+        <a href="https://github.com/flerk3n/ClapBack">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="hero-grid wrap" id="main">
+      <div class="pitch">
+        <h1>Swipe right on your next brand deal.</h1>
+        <p>Clapback is an app for creators who make ads. Pick a paid brief, film it your way, and real people decide which video wins.</p>
+        <div class="actions">
+          <a class="button" href="%BASE_URL%app/">Open the app</a>
+          <a class="button quiet" href="https://github.com/flerk3n/ClapBack">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            Read the code
+          </a>
+        </div>
+        <p class="hint">That phone is the real app, running on sample data. Swipe the card.</p>
+      </div>
+
+      <div class="stage">
+        <div class="deck" id="deck" role="group" aria-label="Open briefs"></div>
+        <div class="phone" id="phone">
+          <div class="status" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 46 14" width="46" height="14"><g fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="4.5" y="5.5" width="3" height="7.5" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/><rect x="13.5" y=".5" width="3" height="12.5" rx="1"/><rect x="24" y="2.5" width="16" height="9" rx="2"/><rect x="43" y="5" width="2" height="4" rx="1"/></g><rect x="22.5" y="1" width="19" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/></svg></div>
+          <div class="screen">
+            <img class="poster" src="/art/poster.webp" alt="The Clapback app showing a paid brief for GlowPop Hydra Cloud Serum" width="390" height="796" />
+            <button class="wake" type="button" hidden>Tap to try it</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <section class="check" id="check">
+    <div class="wrap">
+      <div class="head">
+        <h2>Say what they asked for. The app listens.</h2>
+        <p>Every brief ends in a short list. Clapback turns the video into text and looks for each item before anyone is asked to watch. Edit the transcript and see what happens.</p>
+      </div>
+      <div class="bench">
+        <div class="transcript">
+          <div class="takes" role="group" aria-label="Load a sample take">
+            <button type="button" data-take="0" aria-pressed="true">Take 1, forgets the code</button>
+            <button type="button" data-take="1" aria-pressed="false">Take 2, says everything</button>
+          </div>
+          <div class="editor">
+            <div class="marks" id="marks" aria-hidden="true"></div>
+            <textarea id="transcript" aria-label="Video transcript" spellcheck="false" rows="7"></textarea>
+          </div>
+        </div>
+        <div class="verdict">
+          <h3>GlowPop asked for</h3>
+          <ul id="asks"></ul>
+          <p id="outcome" role="status"></p>
+        </div>
+      </div>
+      <dl class="kinds">
+        <div><dt>An exact phrase</dt><dd>Matched the way people talk, so “clap twenty” counts as CLAP20.</dd></div>
+        <div><dt>A topic</dt><dd>An AI model reads the transcript and has to quote the line that proves it.</dd></div>
+        <div><dt>A length</dt><dd>Checked against the clock. A one-minute limit means under sixty seconds.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="review" id="review">
+    <div class="wrap">
+      <div class="phone dark" id="review-phone">
+        <div class="status" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 46 14" width="46" height="14"><g fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="4.5" y="5.5" width="3" height="7.5" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/><rect x="13.5" y=".5" width="3" height="12.5" rx="1"/><rect x="24" y="2.5" width="16" height="9" rx="2"/><rect x="43" y="5" width="2" height="4" rx="1"/></g><rect x="22.5" y="1" width="19" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/></svg></div>
+        <div class="screen"></div>
+      </div>
+      <div class="review-copy">
+        <h2>Then real people pick the winner.</h2>
+        <p>Videos that pass go into a round of up to five. The creator shares a QR code, and whoever scans it rates each one. No account, no app to install.</p>
+        <p>You’re holding a reviewer’s phone. Rate a few, then close the round.</p>
+        <div class="round">
+          <p class="tally" id="tally" role="status"></p>
+          <button class="button" type="button" id="close-round">Close the round</button>
+          <ol id="board" hidden></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pay" id="pay">
+    <div class="wrap">
+      <div class="head">
+        <h2>Your price is on the card before you swipe.</h2>
+        <p>For a UGC brief the brand buys the video, and it pays everyone the same. For an Influencer brief you post it to your own audience, so the base price is multiplied by your ClapScore.</p>
+      </div>
+      <div class="till">
+        <div class="dial">
+          <label for="followers">Followers <output id="followers-out" for="followers"></output></label>
+          <input id="followers" type="range" min="0" max="100" step="1" value="60" />
+          <p class="score"><span id="score"></span> ClapScore</p>
+          <p id="score-note"></p>
+        </div>
+        <ul class="prices" id="prices"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="brands">
+    <div class="wrap">
+      <h2>For the brand, one brief comes back as a ranked list of videos that already say the right things, with the quotes to prove it.</h2>
+    </div>
+  </section>
+
+  <section class="build" id="build">
+    <div class="wrap">
+      <div class="head">
+        <h2>It runs today, and you can read all of it.</h2>
+        <p>Clapback is an Expo and React Native app with an Express API, both in TypeScript, sharing one set of data contracts. The whole repository is public.</p>
+        <a class="button" href="https://github.com/flerk3n/ClapBack">Read the code on GitHub</a>
+      </div>
+      <div class="lists">
+        <div>
+          <h3>Working now</h3>
+          <ul>
+            <li>The full loop, from first swipe to final scoreboard</li>
+            <li>Video upload with transcription by ElevenLabs</li>
+            <li>Phrase, topic and length checks, with evidence</li>
+            <li>Review rounds with QR codes and anonymous ratings</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Next</h3>
+          <ul>
+            <li>Instagram sign-in, so ClapScore uses live numbers</li>
+            <li>Permanent accounts and private video storage</li>
+            <li>Real payouts. Amounts are simulated for now</li>
+            <li>A workspace where brands write briefs</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close">
+    <div class="wrap">
+      <h2>Five briefs are open. Pick one.</h2>
+      <div class="hand" id="hand"></div>
+    </div>
+    <footer class="wrap">
+      <span class="brand"><img src="/favicon.svg" alt="" width="28" height="28" />Clapback</span>
+      <p>GlowPop, Aster Run, Nori House, Softbyte and Still Sunday are made-up brands. So are the people.</p>
+      <a href="https://github.com/flerk3n/ClapBack">GitHub</a>
+    </footer>
+  </section>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

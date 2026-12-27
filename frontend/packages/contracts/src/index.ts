@@ -251,10 +251,17 @@ export const scoreboardEntrySchema = z.object({
   ratingCount: z.number().int().nonnegative(),
 });
 
+/** Live tally shown to the Creator while a round is open. Scores stay hidden until it closes. */
+export const reviewProgressSchema = z.object({
+  ratingCount: z.number().int().nonnegative(),
+  reviewerCount: z.number().int().nonnegative(),
+});
+
 export const reviewRoundResultSchema = z.object({
   reviewRound: reviewRoundSummarySchema,
   reviewUrl: z.url(),
   qrCodeDataUrl: z.string().min(1),
+  progress: reviewProgressSchema,
   scoreboard: z.array(scoreboardEntrySchema),
 });
 export const reviewRoundResponseSchema = successEnvelopeSchema(reviewRoundResultSchema);
@@ -291,7 +298,7 @@ export const creatorSubmissionLabels: Record<SubmissionStatusValue, string> = {
   QUEUED: 'Waiting for checks',
   TRANSCRIBING: 'Checking audio',
   EVALUATING: 'Checking deliverables',
-  AI_PASSED: 'Sent to reviewers',
+  AI_PASSED: 'Passed the check',
   AI_FAILED: 'Needs another attempt',
   PROCESSING_ERROR: 'Processing problem',
   IN_REVIEW: 'With reviewers',

@@ -410,6 +410,7 @@ The Trusted Platform layer implements and validates endpoints. The Client layer 
 | `GET /v1/admin/bounties/:bountyId/results` | Demo Admin | none | admin results model | no |
 | `POST /v1/admin/demo/submissions` | Demo Admin | fixture/form metadata | `{ submission, upload }` | yes |
 | `POST /v1/admin/submissions/:submissionId/reprocess` | Demo Admin | none | `SubmissionSummary` | yes |
+| `GET /v1/submissions/:submissionId/review-round` | Creator | none | `{ reviewRound, reviewUrl, qrCodeDataUrl, progress: { ratingCount, reviewerCount }, scoreboard }`. `scoreboard` is empty until the round closes | no |
 | `POST /v1/admin/review-rounds` | Demo Admin | `{ bountyId, submissionIds }` | review round model | yes |
 | `POST /v1/admin/review-rounds/:reviewRoundId/open` | Demo Admin | none | `{ reviewRound, reviewUrl }` | yes |
 | `POST /v1/admin/review-rounds/:reviewRoundId/close` | Demo Admin | none | `{ reviewRound, scoreboard }` | yes |

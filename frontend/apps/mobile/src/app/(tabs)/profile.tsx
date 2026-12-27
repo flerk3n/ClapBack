@@ -1,5 +1,5 @@
 import { colors, formatClapScore, formatFollowers, radii, spacing } from '@clapback/ui';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppButton } from '@/components/app-button';
@@ -59,7 +59,6 @@ export default function CreatorProfileScreen() {
         <View style={styles.section}>
           <AppText variant="subheading">Account</AppText>
           <View style={styles.settingRow}><Ionicons name="shield-checkmark-outline" size={21} color={colors.ink} /><AppText variant="bodyStrong" style={styles.settingLabel}>Creator verification</AppText><AppText variant="caption" tone="positive">Eligible</AppText></View>
-          <View style={styles.settingRow}><Ionicons name="notifications-outline" size={21} color={colors.ink} /><AppText variant="bodyStrong" style={styles.settingLabel}>Notifications</AppText><Ionicons name="chevron-forward" size={18} color={colors.inkMuted} /></View>
         </View>
         <AppButton label="Sign out" variant="secondary" onPress={handleLogout} />
       </ScrollView>
