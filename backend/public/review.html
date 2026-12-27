@@ -3,177 +3,225 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Clapback Human Review</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#181816" />
+  <title>Rate these videos | Clapback</title>
   <style>
-    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    :root {
+      color-scheme: dark;
+      --ink: #181816; --raised: #262522; --line: #45423c; --paper: #fffcf8; --soft: #cbc4b8; --coral: #ee7a62;
+      font-family: "DM Sans", "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #090b0f; color: #fff; overflow: hidden; }
-    button { font: inherit; }
-    #loading, #error, #closed { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 28px; background: #090b0f; text-align: center; }
-    #error, #closed { display: none; }
-    .state-card { width: min(100%, 430px); padding: 28px; border: 1px solid #2a2f39; border-radius: 24px; background: #14171d; }
-    .state-card h1 { margin: 0 0 12px; font-size: 28px; }
-    .state-card p { margin: 0; color: #adb4c0; line-height: 1.5; }
-    .spinner { width: 42px; height: 42px; margin: 0 auto 18px; border: 4px solid #2a2f39; border-top-color: #ff7657; border-radius: 50%; animation: spin .8s linear infinite; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--ink); color: var(--paper); overflow: hidden; -webkit-font-smoothing: antialiased; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+    h1, h2, p, ol, ul { margin: 0; }
+
+    .screen { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: start; gap: 12px; padding: 32px max(24px, calc(50vw - 200px)); background: var(--ink); }
+    .screen h1 { font-size: 30px; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+    .screen p { color: var(--soft); line-height: 1.5; }
+    .spinner { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--coral); border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    #feed { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain; }
-    .slide { position: relative; width: 100%; height: 100dvh; overflow: hidden; scroll-snap-align: start; background: #111; }
-    .slide video { width: 100%; height: 100%; object-fit: cover; background: #111; }
-    .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.68) 0%, transparent 30%, transparent 53%, rgba(0,0,0,.9) 100%); }
-    .header { position: absolute; z-index: 2; top: max(18px, env(safe-area-inset-top)); left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .logo { font-size: 19px; font-weight: 900; letter-spacing: -.02em; }
-    .count { padding: 8px 11px; border-radius: 999px; background: rgba(15,17,22,.76); backdrop-filter: blur(12px); font-size: 12px; font-weight: 700; }
-    .ask { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(5,7,10,.58); backdrop-filter: blur(5px); transition: opacity .2s ease; }
-    .ask.hidden { opacity: 0; pointer-events: none; }
-    .ask-card { width: min(100%, 420px); padding: 23px; border: 1px solid rgba(255,255,255,.16); border-radius: 24px; background: rgba(20,23,29,.94); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
-    .eyebrow { margin: 0 0 8px; color: #ff8b70; font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
-    .ask h2 { margin: 0 0 10px; font-size: 27px; line-height: 1.05; }
-    .ask p { margin: 0 0 14px; color: #d1d5dd; line-height: 1.45; }
-    .requirements { margin: 0 0 18px; padding-left: 19px; color: #adb4c0; font-size: 14px; line-height: 1.55; }
-    .watch { width: 100%; min-height: 50px; border: 0; border-radius: 15px; background: #ff7657; color: #16110f; font-weight: 900; cursor: pointer; }
-    .details { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: max(22px, env(safe-area-inset-bottom)); display: grid; gap: 13px; }
-    .creator { font-size: 14px; font-weight: 800; }
-    .brief { max-width: 560px; margin-top: 4px; color: #e2e5ea; font-size: 14px; line-height: 1.38; text-shadow: 0 2px 10px #000; }
-    .rating { display: flex; align-items: center; gap: 8px; padding: 11px; border-radius: 18px; background: rgba(15,17,22,.82); backdrop-filter: blur(14px); }
-    .rating-label { margin-right: auto; padding-left: 3px; font-size: 13px; font-weight: 800; }
-    .score { width: 42px; height: 42px; border: 1px solid #3b414c; border-radius: 13px; background: #20242c; color: #fff; font-weight: 900; cursor: pointer; }
-    .score.selected { border-color: #ff7657; background: #ff7657; color: #16110f; }
-    .score:disabled { opacity: .55; cursor: default; }
-    .saved { min-height: 18px; color: #8be1b3; font-size: 12px; font-weight: 700; }
-    .scoreboard { margin: 20px 0 0; padding: 0; list-style: none; text-align: left; }
-    .scoreboard li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 13px 0; border-top: 1px solid #2a2f39; }
-    .rank { color: #ff8b70; font-weight: 900; }
-    .metric { color: #adb4c0; font-size: 13px; }
-    @media (min-width: 700px) { .slide { width: min(100%, 540px); margin: 0 auto; } body { background: #050608; } }
+
+    #feed { height: 100dvh; max-width: 540px; margin: 0 auto; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain; scrollbar-width: none; }
+    #feed::-webkit-scrollbar { display: none; }
+    .slide { position: relative; height: 100dvh; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
+    .slide video { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--raised); }
+    .slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(16,16,14,.5) 0, transparent 22%, transparent 52%, rgba(16,16,14,.88) 100%); }
+    .top, .details { position: absolute; z-index: 2; left: 18px; right: 18px; }
+    .top { top: max(16px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; }
+    .top b { font-size: 19px; letter-spacing: -.02em; }
+    .details { bottom: max(18px, env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+    .who { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+    .who strong { display: block; font-size: 19px; letter-spacing: -.01em; }
+    .who span { color: #ece7dd; font-size: 14px; }
+    .pill { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid rgba(255,252,248,.4); border-radius: 999px; background: rgba(24,24,22,.5); font-size: 14px; font-weight: 600; }
+    .scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+    .scores legend { padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+    .score { min-height: 54px; border: 1px solid rgba(255,252,248,.28); border-radius: 14px; background: rgba(24,24,22,.72); font-size: 19px; font-weight: 700; transition: transform .12s, background-color .15s; }
+    .score:active { transform: scale(.94); }
+    .score[aria-pressed="true"] { background: var(--coral); border-color: var(--coral); color: var(--ink); }
+    .score:disabled { cursor: default; }
+    .saved { min-height: 20px; font-size: 14px; font-weight: 500; color: #ece7dd; }
+
+    #brief { width: min(100% - 32px, 420px); max-height: calc(100dvh - 48px); padding: 24px; border: 0; border-radius: 26px; background: var(--paper); color: var(--ink); color-scheme: light; }
+    #brief::backdrop { background: rgba(16,16,14,.62); }
+    #brief :focus-visible { outline-color: var(--ink); }
+    #brief h2 { font-size: 26px; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+    #brief p { margin-top: 10px; line-height: 1.5; color: #494742; }
+    #brief ul { margin-top: 14px; padding: 0; list-style: none; border-top: 1px solid #e5e0d7; }
+    #brief li { padding: 11px 0; border-bottom: 1px solid #e5e0d7; font-weight: 600; font-size: 15px; }
+    .primary { width: 100%; min-height: 54px; margin-top: 20px; border: 0; border-radius: 16px; background: var(--ink); color: var(--paper); font-weight: 600; }
+
+    #scoreboard { list-style: none; padding: 0; margin-top: 12px; width: 100%; min-width: min(400px, calc(100vw - 48px)); }
+    #scoreboard li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+    #scoreboard .rank { font-size: 24px; font-weight: 700; color: var(--soft); }
+    #scoreboard li:first-child .rank { color: var(--coral); }
+    #scoreboard small { display: block; margin-top: 2px; color: var(--soft); font-size: 13px; }
+    #scoreboard .average { text-align: right; font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: 2s !important; transition: none !important; } #feed { scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <div id="loading"><div class="state-card"><div class="spinner"></div><h1>Opening the Review Round</h1><p>Loading the AI-approved videos…</p></div></div>
-  <div id="error"><div class="state-card"><h1>Review unavailable</h1><p id="error-message">This Review Round could not be loaded.</p></div></div>
-  <div id="closed"><div class="state-card"><p class="eyebrow">Review complete</p><h1>Final scoreboard</h1><p>Thanks for rating these videos.</p><ol id="scoreboard" class="scoreboard"></ol></div></div>
-  <main id="feed" aria-label="Bounty videos"></main>
+  <div id="loading" class="screen" role="status"><div class="spinner"></div><p>Getting the videos</p></div>
+  <div id="error" class="screen" role="alert" hidden><h1>This link isn’t working</h1><p id="error-message"></p></div>
+  <div id="closed" class="screen" hidden><h1>The round is closed</h1><p>Thanks for watching. Here is how everyone did.</p><ol id="scoreboard"></ol></div>
+  <main id="feed" aria-label="Videos to rate"></main>
 
-  <script>
-    const token = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
-    const storageKey = `clapback-review-${token}`;
-    const anonymousToken = localStorage.getItem(storageKey) || (crypto.randomUUID ? crypto.randomUUID() : `reviewer-${Date.now()}-${Math.random()}`);
-    localStorage.setItem(storageKey, anonymousToken);
-    let reviewerSessionId = '';
-    let roundStatus = 'OPEN';
+  <dialog id="brief" aria-labelledby="brief-title">
+    <h2 id="brief-title"></h2>
+    <p id="brief-text"></p>
+    <ul id="brief-list"></ul>
+    <button class="primary" type="button" id="brief-start">Watch and rate</button>
+  </dialog>
+
+  <script type="module">
+    const $ = id => document.getElementById(id);
+    // /review/<token> from the API, ?token= when hosted as a static page.
+    const token = new URLSearchParams(location.search).get('token')
+      || decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let sessionId = '';
+    let closed = false;
+    let started = false;
+    let withSound = true;
+
+    const visitor = (() => {
+      const key = 'clapback-reviewer';
+      const fresh = () => (crypto.randomUUID ? crypto.randomUUID() : `reviewer-${Date.now()}-${Math.random()}`);
+      try {
+        const known = localStorage.getItem(key) || fresh();
+        localStorage.setItem(key, known);
+        return known;
+      } catch { return fresh(); }
+    })();
 
     async function request(path, options = {}) {
-      const response = await fetch(path, {
+      const response = await fetch(`/v1/review/${encodeURIComponent(token)}${path}`, {
         ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(reviewerSessionId ? { 'x-reviewer-session-id': reviewerSessionId } : {}),
-          ...(options.headers || {}),
-        },
+        headers: { 'Content-Type': 'application/json', ...(sessionId ? { 'x-reviewer-session-id': sessionId } : {}) },
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error?.message || 'The Review Round request failed.');
+      if (!response.ok) throw new Error(payload.error?.message || 'Something went wrong. Reload the page to try again.');
       return payload.data;
     }
 
-    function showError(message) {
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('error-message').textContent = message;
-      document.getElementById('error').style.display = 'grid';
+    /** Builds elements from data without ever parsing it as HTML. */
+    function el(tag, props = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [name, value] of Object.entries(props)) {
+        if (name in node) node[name] = value; else node.setAttribute(name, value);
+      }
+      node.append(...children);
+      return node;
     }
 
-    function escapeText(value) {
-      const node = document.createElement('span');
-      node.textContent = value ?? '';
-      return node.innerHTML;
+    function play(video) {
+      video.muted = !withSound;
+      video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
     }
 
-    function renderFeed(data) {
-      roundStatus = data.status;
-      const feed = document.getElementById('feed');
-      feed.innerHTML = data.items.map((item, index) => `
-        <article class="slide" data-submission="${escapeText(item.submissionId)}">
-          <video src="${escapeText(item.playbackUrl)}" playsinline loop preload="metadata"></video>
-          <div class="shade"></div>
-          <header class="header"><span class="logo">clapback</span><span class="count">${index + 1} / ${data.items.length}</span></header>
-          <div class="ask">
-            <div class="ask-card">
-              <p class="eyebrow">${escapeText(item.brandName)} asks</p>
-              <h2>${escapeText(item.productName)}</h2>
-              <p>${escapeText(item.brief)}</p>
-              <ul class="requirements">${item.deliverables.map(value => `<li>${escapeText(value)}</li>`).join('')}</ul>
-              <button class="watch" type="button">Watch and rate</button>
-            </div>
-          </div>
-          <div class="details">
-            <div><div class="creator">${escapeText(item.creatorDisplayName)}</div><div class="brief">${escapeText(item.brief)}</div></div>
-            <div class="rating"><span class="rating-label">Rate 1–5</span>${[1,2,3,4,5].map(score => `<button class="score ${item.currentRating === score ? 'selected' : ''}" data-score="${score}" type="button">${score}</button>`).join('')}</div>
-            <div class="saved" aria-live="polite">${item.currentRating ? `Your rating: ${item.currentRating}` : ''}</div>
-          </div>
-        </article>`).join('');
+    function current() {
+      const feed = $('feed');
+      return feed.children[Math.round(feed.scrollTop / feed.clientHeight)];
+    }
 
-      feed.querySelectorAll('.slide').forEach(slide => {
-        const video = slide.querySelector('video');
-        slide.querySelector('.watch').addEventListener('click', () => {
-          slide.querySelector('.ask').classList.add('hidden');
-          video.muted = false;
-          video.play().catch(() => {});
-        });
-        slide.querySelectorAll('.score').forEach(button => button.addEventListener('click', async () => {
-          if (roundStatus !== 'OPEN') return;
-          const buttons = slide.querySelectorAll('.score');
-          buttons.forEach(value => value.disabled = true);
-          try {
-            const score = Number(button.dataset.score);
-            await request(`/v1/review/${encodeURIComponent(token)}/ratings/${encodeURIComponent(slide.dataset.submission)}`, {
-              method: 'PUT', body: JSON.stringify({ score }),
-            });
-            buttons.forEach(value => value.classList.toggle('selected', Number(value.dataset.score) === score));
-            slide.querySelector('.saved').textContent = `Saved — ${score}/5`;
-          } catch (error) {
-            slide.querySelector('.saved').textContent = error.message;
-          } finally {
-            buttons.forEach(value => value.disabled = roundStatus !== 'OPEN');
+    function showBrief(item) {
+      $('brief-title').textContent = `${item.brandName} asked for this`;
+      $('brief-text').textContent = item.brief;
+      $('brief-list').replaceChildren(...item.deliverables.map(label => el('li', { textContent: label })));
+      $('brief').showModal();
+    }
+
+    function slide(item, index, total) {
+      const video = el('video', { src: item.playbackUrl, loop: true, playsInline: true, preload: index ? 'metadata' : 'auto' });
+      const saved = el('div', { className: 'saved', role: 'status', textContent: item.currentRating ? `You gave it ${item.currentRating}` : '' });
+      const buttons = [1, 2, 3, 4, 5].map(score => el('button', {
+        type: 'button', className: 'score', textContent: score, 'aria-pressed': String(item.currentRating === score), 'aria-label': `${score} out of 5`,
+      }));
+      buttons.forEach((button, position) => button.addEventListener('click', async () => {
+        if (closed) return;
+        const score = position + 1;
+        buttons.forEach(other => { other.disabled = true; });
+        try {
+          const result = await request(`/ratings/${encodeURIComponent(item.submissionId)}`, { method: 'PUT', body: JSON.stringify({ score }) });
+          buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+          const finished = result.ratedCount >= result.totalCount;
+          saved.textContent = finished ? `You gave it ${score}. ${total > 1 ? `That’s all ${total}, thank you.` : 'Thank you.'}` : `You gave it ${score}`;
+          if (!finished && article.nextElementSibling) {
+            setTimeout(() => $('feed').scrollTo({ top: article.nextElementSibling.offsetTop, behavior: calm ? 'auto' : 'smooth' }), 650);
           }
-        }));
-      });
+        } catch (error) {
+          saved.textContent = error.message;
+        } finally {
+          buttons.forEach(other => { other.disabled = closed; });
+        }
+      }));
 
+      const article = el('article', { className: 'slide', 'aria-label': `Video ${index + 1} of ${total} by ${item.creatorDisplayName}` },
+        video,
+        el('div', { className: 'top' }, el('b', { textContent: 'Clapback' }), el('span', { textContent: `${index + 1} of ${total}` })),
+        el('div', { className: 'details' },
+          el('div', { className: 'who' },
+            el('div', {}, el('strong', { textContent: item.creatorDisplayName }), el('span', { textContent: `for ${item.brandName}` })),
+            el('button', { type: 'button', className: 'pill', textContent: 'Read the brief', onclick: () => showBrief(item) })),
+          el('fieldset', { className: 'scores' }, el('legend', { textContent: 'How good is it?' }), ...buttons),
+          saved));
+      return article;
+    }
+
+    function render(data) {
+      $('feed').replaceChildren(...data.items.map((item, index) => slide(item, index, data.items.length)));
       const observer = new IntersectionObserver(entries => entries.forEach(entry => {
         const video = entry.target.querySelector('video');
         if (!entry.isIntersecting) video.pause();
-      }), { threshold: .7 });
-      feed.querySelectorAll('.slide').forEach(slide => observer.observe(slide));
-      document.getElementById('loading').style.display = 'none';
+        else if (started) play(video);
+      }), { root: $('feed'), threshold: 0.7 });
+      [...$('feed').children].forEach(article => observer.observe(article));
+      $('loading').hidden = true;
+      if (data.items[0] && data.ratedCount === 0) showBrief(data.items[0]);
+      else begin();
     }
+
+    function begin() {
+      started = true;
+      const video = current()?.querySelector('video');
+      if (video) play(video);
+    }
+    $('brief-start').addEventListener('click', () => $('brief').close());
+    $('brief').addEventListener('close', begin);
 
     async function showScoreboard() {
-      const data = await request(`/v1/review/${encodeURIComponent(token)}/scoreboard`);
-      document.getElementById('scoreboard').innerHTML = data.entries.map(entry => `
-        <li><span class="rank">#${entry.rank}</span><span>${escapeText(entry.creatorDisplayName)}<br><span class="metric">${escapeText(entry.originalFilename)}</span></span><strong>${entry.averageScore.toFixed(1)} ★<br><span class="metric">${entry.ratingCount} ratings</span></strong></li>`).join('');
-      document.getElementById('closed').style.display = 'grid';
+      closed = true;
+      const data = await request('/scoreboard');
+      document.querySelectorAll('video').forEach(video => video.pause());
+      if ($('brief').open) $('brief').close();
+      $('scoreboard').replaceChildren(...data.entries.map(entry => el('li', {},
+        el('span', { className: 'rank', textContent: entry.rank }),
+        el('span', {}, entry.creatorDisplayName, el('small', { textContent: entry.originalFilename })),
+        el('span', { className: 'average' }, entry.averageScore.toFixed(1), el('small', { textContent: `${entry.ratingCount} ${entry.ratingCount === 1 ? 'rating' : 'ratings'}` })))));
+      $('loading').hidden = true;
+      $('closed').hidden = false;
     }
 
-    async function checkStatus() {
-      try {
-        const data = await request(`/v1/review/${encodeURIComponent(token)}/feed`);
-        roundStatus = data.status;
-        if (roundStatus === 'CLOSED') await showScoreboard();
-      } catch (_) {}
+    // One failed poll is not worth interrupting a video for; the next one will catch up.
+    async function poll() {
+      if (closed || document.hidden) return;
+      try { if ((await request('/feed')).status === 'CLOSED') await showScoreboard(); } catch { /* retry on the next tick */ }
     }
 
-    async function start() {
-      try {
-        const session = await request(`/v1/review/${encodeURIComponent(token)}/session`, {
-          method: 'POST', body: JSON.stringify({ anonymousToken }),
-        });
-        reviewerSessionId = session.reviewerSessionId;
-        const feed = await request(`/v1/review/${encodeURIComponent(token)}/feed`);
-        if (feed.status === 'CLOSED') await showScoreboard();
-        else renderFeed(feed);
-        setInterval(checkStatus, 3000);
-      } catch (error) { showError(error.message); }
+    try {
+      sessionId = (await request('/session', { method: 'POST', body: JSON.stringify({ anonymousToken: visitor }) })).reviewerSessionId;
+      const feed = await request('/feed');
+      if (feed.status === 'CLOSED') await showScoreboard(); else render(feed);
+      setInterval(poll, 3000);
+    } catch (error) {
+      $('loading').hidden = true;
+      $('error-message').textContent = error.message;
+      $('error').hidden = false;
     }
-
-    start();
   </script>
 </body>
 </html>

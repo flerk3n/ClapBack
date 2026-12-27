@@ -336,6 +336,7 @@ async function mapReviewRoundResult(round: NonNullable<ReturnType<typeof db.getR
     reviewRound: mapReviewRound(round),
     reviewUrl,
     qrCodeDataUrl,
+    progress: db.getReviewProgress(round.id),
     scoreboard: round.status === 'CLOSED' ? mapScoreboard(round.id) : [],
   };
 }

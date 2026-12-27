@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { Deliverable, DeliverableCheck } from '../db/memoryDb';
+import { findSpokenPhrase } from '../shared/phraseMatching';
 
 type SpokenDeliverable = Extract<Deliverable, { kind: 'SPOKEN_PHRASE' }>;
 type RelevanceDeliverable = Extract<Deliverable, { kind: 'RELEVANCE' }>;
@@ -30,32 +31,18 @@ interface LlmVerificationResponse {
   summary: string;
 }
 
-function checkSpokenDeliverable(deliverable: SpokenDeliverable, normalizedTranscript: string): DeliverableCheck {
-  const words = normalizedTranscript.toLowerCase();
+function checkSpokenDeliverable(deliverable: SpokenDeliverable, transcript: string): DeliverableCheck {
+  const results = deliverable.keywords.map(keyword => ({ keyword, match: findSpokenPhrase(transcript, keyword) }));
+  const heard = results.flatMap(result => result.match ? [`“${result.match.text}”`] : []);
+  const missing = results.filter(result => !result.match).map(result => `“${result.keyword}”`);
+  const passed = deliverable.matchMode === 'ALL_KEYWORDS' ? missing.length === 0 : heard.length > 0;
 
-  if (deliverable.matchMode === 'ALL_KEYWORDS') {
-    const allFound = deliverable.keywords.every(keyword => words.includes(keyword.toLowerCase()));
-    return {
-      deliverableId: deliverable.id,
-      label: deliverable.label,
-      passed: allFound,
-      evidence: allFound
-        ? `Detected all required keywords: ${deliverable.keywords.join(', ')}`
-        : `Missing keywords from: ${deliverable.keywords.join(', ')}`,
-      confidence: allFound ? 0.99 : 0.95,
-    };
-  }
-
-  const foundKeyword = deliverable.keywords.find(keyword => words.includes(keyword.toLowerCase()));
-  const passed = Boolean(foundKeyword);
   return {
     deliverableId: deliverable.id,
     label: deliverable.label,
     passed,
-    evidence: passed
-      ? `Detected keyword: "${foundKeyword}"`
-      : `None of the required keywords detected: ${deliverable.keywords.join(', ')}`,
-    confidence: passed ? 0.98 : 0.95,
+    evidence: passed ? `Heard ${heard.join(', ')}` : `Never heard ${missing.join(', ')}`,
+    confidence: passed ? 0.99 : 0.95,
   };
 }
 
@@ -229,11 +216,10 @@ export async function verifyDeliverablesStructured(
     };
   }
 
-  const normalizedTranscript = rawTranscript.toLowerCase();
   const pendingRelevanceDeliverables: RelevanceDeliverable[] = [];
   for (const deliverable of transcriptDeliverables) {
     if (deliverable.kind === 'SPOKEN_PHRASE') {
-      checks.push(checkSpokenDeliverable(deliverable, normalizedTranscript));
+      checks.push(checkSpokenDeliverable(deliverable, rawTranscript));
     } else {
       pendingRelevanceDeliverables.push(deliverable);
     }
@@ -266,7 +252,7 @@ export async function verifyDeliverablesStructured(
       checks: orderedChecks,
       aiSummary: failedRequired
         ? `Missing deliverable: ${failedRequired.label}`
-        : 'All required deterministic deliverable checks passed.',
+        : 'Everything the brand asked for is in the video.',
       aiConfidence: 0.99,
       failureMessage: failedRequired
         ? `Verification failed: "${failedRequired.label}" was not met.`

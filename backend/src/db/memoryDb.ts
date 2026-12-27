@@ -448,6 +448,13 @@ export const db = {
   getRatingsForRound(reviewRoundId: string): Rating[] {
     return Array.from(ratings.values()).filter(rating => rating.reviewRoundId === reviewRoundId);
   },
+  getReviewProgress(reviewRoundId: string): { ratingCount: number; reviewerCount: number } {
+    const roundRatings = this.getRatingsForRound(reviewRoundId);
+    return {
+      ratingCount: roundRatings.length,
+      reviewerCount: new Set(roundRatings.map(rating => rating.reviewerSessionId)).size,
+    };
+  },
   getSessionRatingForSubmission(reviewerSessionId: string, submissionId: string): Rating | undefined {
     return Array.from(ratings.values()).find(
       rating => rating.reviewerSessionId === reviewerSessionId && rating.submissionId === submissionId,
