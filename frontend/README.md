@@ -7,7 +7,8 @@ The Client layer implementation lives entirely under `frontend/` and is executed
 ```text
 frontend/
   apps/mobile/          Expo SDK 57 Android-first Creator app
-  apps/web/             Reserved for the Reviewer and Demo Admin React app
+  apps/web/             Landing page, with the app's web export inside a phone
+  art/                  Blender script for product images and sample clips
   packages/contracts/   Canonical public models, enums, and Zod schemas
   packages/demo-data/   Stable local fixtures for Trusted Platform-independent development
   packages/ui/          Shared visual tokens and pure formatters

@@ -2,7 +2,7 @@
 
 > Canonical project snapshot for implemented capabilities, validation, integration blockers, and next actions.
 >
-> Last updated: 2026-08-30
+> Last updated: 2026-12-27
 
 ## Executive summary
 
@@ -21,6 +21,10 @@ Finite local HTTP smokes passed the scoped workflow in `TRANSCRIPTION_MODE=mock`
 | QR and Scoreboard | Implemented and locally smoke-tested | Backend generates QR data; mobile stops review and displays Backend-ranked video rows |
 | Durable infrastructure | Deferred | Supabase, TUS, persistence, webhooks, OAuth, deployment hardening, and real payouts are outside the demo gate |
 
+### Website and browser build (2026-12-27)
+
+`frontend/apps/web` is the landing page. The phone on it is the real Expo app, exported for web and answered by `api.web.ts`, an in-browser stand-in for the API. The reviewer page on the site is the same `backend/public/review.html` with an in-browser API loaded ahead of it. Everything on the site is sample data and labelled that way. It is live at https://getclapback.pages.dev on Cloudflare Pages.
+
 ## Repository state
 
 - Working demo-loop baseline: `a6047bc` — `feat(demo): connect upload review and scoreboard loop`.
@@ -28,7 +32,7 @@ Finite local HTTP smokes passed the scoped workflow in `TRANSCRIPTION_MODE=mock`
 - Folder-backed review baseline: `e44feb0` — `feat(demo): load extra review videos from folder`.
 - The three pre-existing edits in `frontend/apps/mobile/eslint.config.js`, `frontend/apps/mobile/package.json`, and `frontend/apps/mobile/package-lock.json` remain unrelated and must stay outside focused demo commits.
 
-## Active demo architecture
+## Active architecture
 
 ```text
 Expo Creator app
@@ -232,6 +236,18 @@ Not yet validated:
 6. Freeze the demo environment; do not resume production infrastructure work unless the demo requires it.
 
 ## Change log
+
+### 2026-12-27 — Landing page, browser build and app polish
+
+- Added the Vite landing page with the running app, an editable transcript check, a live review round and a payout calculator.
+- Added an in-browser API for web builds, including sample takes that fail and pass, and review rounds shared between the app, the reviewer page and the site.
+- Phrase checks now accept what transcription really returns: "Glow Pop", "twenty percent off", "clap twenty". Added the first backend tests.
+- Review rounds report a live rating and reviewer count. Scores stay hidden until the round closes.
+- Rebuilt the reviewer page: on brand, brief shown once instead of before every video, moves on after a rating, no HTML built from strings.
+- Fixed in the app: card drags were swallowed by the tap target on web, mixed animation drivers on one value, invisible numbers on the profile confirmation screen, accepted bounties staying in the deck, a fixed "Good afternoon", clipped tab labels, unhandled sign-in failure.
+- Replaced drawn shapes with rendered product art. Removed development wording from every screen.
+- Fixed on a second pass: the niche filter ignored UGC bounties, a clean clone failed the mobile typecheck, refreshing the web app left it, the web app stretched on desktop, small text and buttons missed AA contrast, and the app still had Expo's icon. Removed the unused reviewer simulator and a dead Notifications row.
+- Passed: Android and iOS bundle exports, backend typecheck and 4 tests, a backend HTTP run from upload to scoreboard with the new reviewer page, mobile typecheck and lint, web typecheck and 3 tests, and scripted browser runs of the app and site. Not run: iOS or Android device, real ElevenLabs or Gemini calls.
 
 ### 2026-08-30 — Distinct demo fixture Creators
 
